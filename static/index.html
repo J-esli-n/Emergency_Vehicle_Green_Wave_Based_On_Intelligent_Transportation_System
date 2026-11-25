@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Emergency Vehicle Green Wave</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <main class="shell">
+    <header>
+      <div>
+        <p class="eyebrow">INTELLIGENT TRANSPORTATION SYSTEM</p>
+        <h1>Emergency Vehicle Green Wave</h1>
+      </div>
+      <div id="systemState" class="status status-ready">System ready</div>
+    </header>
+
+    <section class="grid">
+      <article class="panel map-panel">
+        <div class="panel-heading">
+          <h2>Live corridor</h2>
+          <span id="routeLabel">No route selected</span>
+        </div>
+        <svg id="network" viewBox="0 0 920 640" role="img" aria-label="Traffic junction network">
+          <g id="edges"></g>
+          <g id="junctions"></g>
+        </svg>
+      </article>
+
+      <aside class="sidebar">
+        <article class="panel controls">
+          <h2>Emergency control</h2>
+          <label>Detection confidence
+            <input id="confidence" type="range" min="50" max="100" value="92">
+            <span id="confidenceValue">92%</span>
+          </label>
+          <div class="select-row">
+            <label>Origin
+              <select id="start"><option>A</option><option>B</option><option>C</option><option>F</option></select>
+            </label>
+            <label>Destination
+              <select id="destination"><option>D</option><option>C</option><option>E</option></select>
+            </label>
+          </div>
+          <button id="detectButton" class="button primary">Detect ambulance</button>
+          <button id="startButton" class="button" disabled>Start green wave</button>
+          <button id="tickButton" class="button" disabled>Advance vehicle</button>
+          <button id="resetButton" class="button danger">Reset system</button>
+        </article>
+
+        <article class="panel event-panel">
+          <h2>System event</h2>
+          <p id="eventText">Waiting for ambulance detection.</p>
+        </article>
+
+        <article class="panel metrics">
+          <h2>Route metrics</h2>
+          <dl>
+            <div><dt>Detection</dt><dd id="detectionMetric">Not detected</dd></div>
+            <div><dt>Junctions</dt><dd id="junctionMetric">--</dd></div>
+            <div><dt>Estimated time</dt><dd id="timeMetric">--</dd></div>
+          </dl>
+        </article>
+      </aside>
+    </section>
+  </main>
+  <script src="/static/app.js"></script>
+</body>
+</html>
