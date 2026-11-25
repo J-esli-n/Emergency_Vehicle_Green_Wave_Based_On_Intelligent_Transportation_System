@@ -21,6 +21,31 @@ class GreenWaveControllerTests(unittest.TestCase):
         self.assertEqual(start["route"][-1], "D")
         self.assertEqual(len(start["congestion"]), len(start["route"]))
 
+        green_junctions = [
+            item["id"]
+            for item in self.controller.status()["junctions"]
+            if item["phase"] == "green"
+        ]
+        self.assertEqual(green_junctions, [start["route"][0]])
+
+    def test_signal_priority_moves_forward_and_restores_normal(self):
+        self.controller.detect({"detected": True, "confidence": 0.9})
+        started = self.controller.start({"start": "A", "destination": "D"})
+        first, second = started["route"][:2]
+
+        status = self.controller.tick()
+
+        green_junctions = [
+            item["id"] for item in status["junctions"] if item["phase"] == "green"
+        ]
+        self.assertEqual(green_junctions, [second])
+        self.assertIn(self.controller.junctions[first].name, status["event"])
+
+        while status["active"]:
+            status = self.controller.tick()
+
+        self.assertTrue(all(item["phase"] == "normal" for item in status["junctions"]))
+
     def test_reset_restores_normal_signals(self):
         self.controller.detect({"detected": True, "confidence": 0.9})
         self.controller.start({"start": "A", "destination": "D"})

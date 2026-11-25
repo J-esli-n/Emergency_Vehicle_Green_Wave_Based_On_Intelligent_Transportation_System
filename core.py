@@ -142,9 +142,11 @@ class GreenWaveController:
         self.active = True
         self.last_event = "Green corridor activated"
 
-        for junction_id in route:
-            self.junctions[junction_id].phase = "green"
-            self.junctions[junction_id].countdown = 20
+        for junction in self.junctions.values():
+            junction.phase = "normal"
+            junction.countdown = junction.normal_green
+        self.junctions[route[0]].phase = "green"
+        self.junctions[route[0]].countdown = 20
 
         return {
             "ok": True,
@@ -158,10 +160,21 @@ class GreenWaveController:
         if not self.active:
             raise ValueError("Green wave is not active")
 
+        current_junction = self.route[self.route_step]
+        self.junctions[current_junction].phase = "normal"
+        self.junctions[current_junction].countdown = self.junctions[
+            current_junction
+        ].normal_green
+        self.route_step += 1
+
         if self.route_step < len(self.route):
-            vehicle_junction = self.route[self.route_step]
-            self.last_event = f"Ambulance approaching {self.junctions[vehicle_junction].name}"
-            self.route_step += 1
+            next_junction = self.route[self.route_step]
+            self.junctions[next_junction].phase = "green"
+            self.junctions[next_junction].countdown = 20
+            self.last_event = (
+                f"Ambulance passed {self.junctions[current_junction].name}; "
+                f"{self.junctions[next_junction].name} is green"
+            )
         else:
             self.active = False
             self.last_event = "Ambulance passed; normal control restored"
