@@ -5,11 +5,13 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
+from ambulance_model import ModelNotTrainedError, predict_image
 from core import GreenWaveController
 
 
 BASE_DIR = Path(__file__).resolve().parent
 STATIC_DIR = BASE_DIR / "static"
+MAX_IMAGE_BYTES = 10 * 1024 * 1024
 controller = GreenWaveController()
 
 
@@ -51,9 +53,40 @@ class Handler(BaseHTTPRequestHandler):
         self.send_json(HTTPStatus.NOT_FOUND, {"error": "Endpoint not found"})
 
     def do_POST(self):
-        path = urlparse(self.path).path
+        parsed_url = urlparse(self.path)
+        path = parsed_url.path
 
         try:
+            if path == "/api/detect-image":
+                content_type = self.headers.get("Content-Type", "")
+                if not content_type.startswith("image/"):
+                    self.send_json(HTTPStatus.UNSUPPORTED_MEDIA_TYPE, {
+                        "ok": False,
+                        "error": "Upload an image file",
+                    })
+                    return
+
+                length = int(self.headers.get("Content-Length", "0"))
+                if length <= 0:
+                    self.send_json(HTTPStatus.BAD_REQUEST, {
+                        "ok": False,
+                        "error": "Image upload is empty",
+                    })
+                    return
+                if length > MAX_IMAGE_BYTES:
+                    self.send_json(HTTPStatus.REQUEST_ENTITY_TOO_LARGE, {
+                        "ok": False,
+                        "error": "Image must be 10 MB or smaller",
+                    })
+                    return
+
+                threshold_text = parse_qs(parsed_url.query).get("threshold", ["0.5"])[0]
+                threshold = float(threshold_text)
+                result = predict_image(self.rfile.read(length), threshold)
+                controller.detect(result)
+                self.send_json(HTTPStatus.OK, {"ok": True, **result})
+                return
+
             body = self.read_json()
             if path == "/api/detect":
                 result = controller.detect(body)
@@ -69,6 +102,8 @@ class Handler(BaseHTTPRequestHandler):
 
             status = HTTPStatus.OK if result.get("ok", True) else HTTPStatus.BAD_REQUEST
             self.send_json(status, result)
+        except ModelNotTrainedError as exc:
+            self.send_json(HTTPStatus.SERVICE_UNAVAILABLE, {"ok": False, "error": str(exc)})
         except (json.JSONDecodeError, ValueError) as exc:
             self.send_json(HTTPStatus.BAD_REQUEST, {"ok": False, "error": str(exc)})
 

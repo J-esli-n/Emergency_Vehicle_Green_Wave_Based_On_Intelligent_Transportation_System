@@ -21,16 +21,47 @@ Develop an AI- and IoT-based ITS that detects emergency vehicles, predicts traff
 
 ## Prototype implementation
 
-- Ambulance detection is represented by a dashboard control with configurable confidence.
+- Ambulance detection uses a HOG feature extractor and a Random Forest image classifier.
+- The classifier expects ambulance photos directly in `ambulance_dataset/` and non-ambulance photos in `ambulance_dataset/not_ambulance/`.
+- Ambulance arrival time can be predicted with a Random Forest regressor trained from actual trip records; until a model is trained, the dashboard clearly labels its existing route-time baseline.
 - Congestion prediction currently produces a heuristic score for each junction on the selected route.
 - Dijkstra's algorithm selects the lowest-cost route through a simulated junction network.
 - The control server gives priority to one junction at a time, advancing the green phase as the ambulance passes and restoring normal operation afterward.
 
-This is a local demonstration, not yet connected to a camera, trained YOLOv8/LSTM/Random Forest models, live GPS, or physical traffic signals. It uses no external packages; these components can be integrated behind the existing prototype interfaces.
+This is a local demonstration, not yet connected to a camera, live GPS, or physical traffic signals. The checked-in ambulance photos are positive examples only; add at least two non-ambulance images before training. A larger, diverse negative class is recommended for useful results. The classifier predicts whether an ambulance is present in the whole image; it does not draw bounding boxes.
+
+## Train the ambulance classifier
+
+Keep the existing ambulance photos directly in `ambulance_dataset/`, and put non-ambulance photos in `ambulance_dataset/not_ambulance/`. Install the ML dependencies and train the model:
+
+```powershell
+python -m pip install -r requirements.txt
+python train_ambulance_model.py
+```
+
+The script reports held-out evaluation metrics and saves the trained model to `models/ambulance_classifier.joblib`. After training, run the web app and upload an image to **Analyze image**. The app returns a clear message if the model has not yet been trained.
+
+## Train the arrival-time regressor
+
+The project does not include historical trip times. Gather actual trip records and fill in [arrival_times_template.csv](./arrival_times_template.csv), one completed trip per row:
+
+- `route_length_segments`: number of road segments in the route.
+- `average_vehicle_count` and `max_vehicle_count`: traffic counts observed along the route when the trip began.
+- `mean_congestion`: average congestion score along that route at departure (0 to 1).
+- `actual_arrival_time_min`: measured elapsed time from departure to arrival, in minutes.
+
+Use at least 10 complete records to train and evaluate the model. For meaningful results, collect many more trips across different routes and traffic levels. Do not use simulated labels as real measurements.
+
+```powershell
+python train_eta_model.py --csv arrival_times.csv
+```
+
+The trainer reports held-out MAE, RMSE, and R² and saves the model to `models/eta_regressor.joblib`. Once present, the dashboard uses it to predict arrival time in minutes. Without a trained model, it continues showing the existing route baseline and labels it accordingly. The current simulated network has no physical distances, so route length is measured in segments, not kilometres. Traffic inputs in the demo are simulated junction values; useful real-world predictions require real traffic measurements at departure that match the training features.
 
 ## Run
 
 ```powers
+python -m pip install -r requirements.txt
 python app.py
 ```
 
@@ -38,12 +69,14 @@ Open `http://127.0.0.1:8000`.
 
 ## Demonstration flow
 
-1. Adjust the detection confidence.
-2. Select an origin and destination.
-3. Click **Detect ambulance**.
-4. Click **Start green wave**.
-5. Use **Advance vehicle** to move through the corridor.
-6. Use **Reset system** to restore normal signals.
+1. Add non-ambulance examples and train the classifier (once).
+2. Upload an image and adjust the detection threshold.
+3. Select an origin and destination.
+4. Click **Analyze image**.
+5. Optionally add real trip records and train the ETA regressor.
+6. Click **Start green wave** if an ambulance is detected; the dashboard labels whether its time is an ML prediction or the route baseline.
+7. Use **Advance vehicle** to move through the corridor.
+8. Use **Reset system** to restore normal signals.
 
 ## Test
 

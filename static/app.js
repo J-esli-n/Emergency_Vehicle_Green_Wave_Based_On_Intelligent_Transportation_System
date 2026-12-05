@@ -95,13 +95,28 @@ document.querySelector("#confidence").addEventListener("input", (event) => {
   document.querySelector("#confidenceValue").textContent = `${event.target.value}%`;
 });
 
+document.querySelector("#imageInput").addEventListener("change", (event) => {
+  const file = event.target.files[0];
+  const preview = document.querySelector("#imagePreview");
+  document.querySelector("#detectButton").disabled = !file;
+  if (!file) {
+    preview.hidden = true;
+    preview.removeAttribute("src");
+    return;
+  }
+  preview.src = URL.createObjectURL(file);
+  preview.hidden = false;
+});
+
 document.querySelector("#detectButton").addEventListener("click", async () => {
   try {
-    const confidence = Number(document.querySelector("#confidence").value) / 100;
-    await api("/api/detect", {
+    const file = document.querySelector("#imageInput").files[0];
+    if (!file) return;
+    const threshold = Number(document.querySelector("#confidence").value) / 100;
+    await api(`/api/detect-image?threshold=${threshold}`, {
       method: "POST",
-      headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({detected: true, confidence}),
+      headers: {"Content-Type": file.type || "application/octet-stream"},
+      body: file,
     });
     await refresh();
   } catch (error) {
@@ -119,7 +134,10 @@ document.querySelector("#startButton").addEventListener("click", async () => {
         destination: document.querySelector("#destination").value,
       }),
     });
-    document.querySelector("#timeMetric").textContent = `${result.estimated_time} sec`;
+    const timeLabel = result.estimated_time_source === "random_forest"
+      ? `${result.estimated_time} min (ML prediction)`
+      : `${result.estimated_time} sec (route baseline; train ETA model)`;
+    document.querySelector("#timeMetric").textContent = timeLabel;
     await refresh();
   } catch (error) {
     alert(error.message);

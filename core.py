@@ -4,6 +4,8 @@ import heapq
 from dataclasses import dataclass, field
 from typing import Dict, List, Tuple
 
+from eta_model import ETAModelNotTrainedError, predict_arrival_time
+
 
 @dataclass
 class Junction:
@@ -137,6 +139,25 @@ class GreenWaveController:
 
         route, estimated_time = self.dijkstra(start, destination)
         congestion = self.predict_congestion(route)
+        route_vehicle_counts = [
+            self.junctions[junction_id].vehicle_count for junction_id in route
+        ]
+        eta_features = {
+            "route_length_segments": float(max(0, len(route) - 1)),
+            "average_vehicle_count": (
+                sum(route_vehicle_counts) / len(route_vehicle_counts)
+            ),
+            "max_vehicle_count": float(max(route_vehicle_counts)),
+            "mean_congestion": sum(congestion.values()) / len(congestion),
+        }
+        try:
+            estimated_time = round(predict_arrival_time(eta_features), 1)
+            estimated_time_source = "random_forest"
+            estimated_time_unit = "min"
+        except ETAModelNotTrainedError:
+            estimated_time_source = "route_baseline"
+            estimated_time_unit = "sec"
+
         self.route = route
         self.route_step = 0
         self.active = True
@@ -152,6 +173,8 @@ class GreenWaveController:
             "ok": True,
             "route": route,
             "estimated_time": estimated_time,
+            "estimated_time_source": estimated_time_source,
+            "estimated_time_unit": estimated_time_unit,
             "congestion": congestion,
             "active": True,
         }

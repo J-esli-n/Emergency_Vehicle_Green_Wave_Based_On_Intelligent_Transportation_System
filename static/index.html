@@ -31,10 +31,14 @@
       <aside class="sidebar">
         <article class="panel controls">
           <h2>Emergency control</h2>
-          <label>Detection confidence
+          <label>Detection threshold
             <input id="confidence" type="range" min="50" max="100" value="92">
             <span id="confidenceValue">92%</span>
           </label>
+          <label class="upload-label" for="imageInput">Ambulance image
+            <input id="imageInput" type="file" accept="image/*">
+          </label>
+          <img id="imagePreview" alt="Selected image preview" hidden>
           <div class="select-row">
             <label>Origin
               <select id="start"><option>A</option><option>B</option><option>C</option><option>F</option></select>
@@ -43,7 +47,7 @@
               <select id="destination"><option>D</option><option>C</option><option>E</option></select>
             </label>
           </div>
-          <button id="detectButton" class="button primary">Detect ambulance</button>
+          <button id="detectButton" class="button primary" disabled>Analyze image</button>
           <button id="startButton" class="button" disabled>Start green wave</button>
           <button id="tickButton" class="button" disabled>Advance vehicle</button>
           <button id="resetButton" class="button danger">Reset system</button>
