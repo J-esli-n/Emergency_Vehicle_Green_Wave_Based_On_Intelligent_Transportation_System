@@ -67,6 +67,21 @@ python app.py
 
 Open `http://127.0.0.1:8000`.
 
+## Deploy the web app
+
+GitHub Pages only hosts static files; it cannot run this Python server or its API.
+That is why the GitHub Pages URL shows the repository README instead of the working
+dashboard. Deploy the app as a web service to run both the dashboard and API:
+
+1. Push this repository, including `render.yaml`, to GitHub.
+2. In [Render](https://render.com/), choose **New +** → **Blueprint** and connect
+   this GitHub repository. Render will read `render.yaml` and create the service.
+3. When the deployment finishes, open the service's `onrender.com` URL. That is
+   the public app URL to share; the GitHub Pages URL will still serve static content.
+
+The free service may take a little time to wake up after inactivity. Image analysis
+also requires a trained model; see **Train the ambulance classifier** above.
+
 ## Demonstration flow
 
 1. Add non-ambulance examples and train the classifier (once).
