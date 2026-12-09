@@ -75,12 +75,29 @@ dashboard. Deploy the app as a web service to run both the dashboard and API:
 
 1. Push this repository, including `render.yaml`, to GitHub.
 2. In [Render](https://render.com/), choose **New +** → **Blueprint** and connect
-   this GitHub repository. Render will read `render.yaml` and create the service.
-3. When the deployment finishes, open the service's `onrender.com` URL. That is
-   the public app URL to share; the GitHub Pages URL will still serve static content.
+   this GitHub repository. Render reads `render.yaml` to create the web service.
+   If you already created the Blueprint, you do not need to create it again.
+3. Open the service named `emergency-vehicle-green-wave`. When its status is
+   **Live**, open its `onrender.com` URL. That is the public dashboard URL; the
+   GitHub Pages URL will still show static content.
 
-The free service may take a little time to wake up after inactivity. Image analysis
-also requires a trained model; see **Train the ambulance classifier** above.
+The Render build command in `render.yaml` installs the requirements and trains
+the ambulance classifier from the images in this repository. The checked-in
+dataset currently contains ambulance examples only, so before the next deployment:
+
+1. Add at least two non-ambulance images under
+   `ambulance_dataset/not_ambulance/`. A larger, varied set is recommended.
+2. Commit and push those images to GitHub. Keep ambulance examples directly in
+   `ambulance_dataset/`, outside the `not_ambulance/` folder.
+3. Render will deploy the pushed changes and train the model. If it does not
+   deploy automatically, open the Blueprint in Render and use **Manual sync**.
+4. Wait for the deployment to finish successfully, then reload the dashboard and
+   try **Analyze image** again.
+
+If the service is already running but **Analyze image** says the model is not
+trained, that is expected until the non-ambulance examples are added and a
+successful deployment completes. The free service may take a little time to wake
+up after inactivity.
 
 ## Demonstration flow
 
