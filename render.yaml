@@ -3,5 +3,5 @@ services:
     name: emergency-vehicle-green-wave
     runtime: python
     plan: free
-    buildCommand: pip install -r requirements.txt
+    buildCommand: pip install -r requirements.txt && python train_ambulance_model.py
     startCommand: python app.py
