@@ -13,6 +13,7 @@ from core import GreenWaveController
 BASE_DIR = Path(__file__).resolve().parent
 STATIC_DIR = BASE_DIR / "static"
 MAX_IMAGE_BYTES = 10 * 1024 * 1024
+MAX_JSON_BYTES = 1024 * 1024
 controller = GreenWaveController()
 
 
@@ -29,6 +30,8 @@ class Handler(BaseHTTPRequestHandler):
         length = int(self.headers.get("Content-Length", "0"))
         if not length:
             return {}
+        if length > MAX_JSON_BYTES:
+            raise ValueError("JSON request body is too large")
         return json.loads(self.rfile.read(length).decode("utf-8"))
 
     def do_GET(self):
