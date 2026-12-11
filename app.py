@@ -29,6 +29,8 @@ class Handler(BaseHTTPRequestHandler):
         length = int(self.headers.get("Content-Length", "0"))
         if not length:
             return {}
+        if length < 0:
+            raise ValueError("Invalid Content-Length")
         return json.loads(self.rfile.read(length).decode("utf-8"))
 
     def do_GET(self):
