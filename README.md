@@ -30,6 +30,56 @@ Develop an AI- and IoT-based ITS that detects emergency vehicles, predicts traff
 
 This is a local demonstration, not yet connected to a camera, live GPS, or physical traffic signals. The checked-in ambulance photos are positive examples only; add at least two non-ambulance images before training. A larger, diverse negative class is recommended for useful results. The classifier predicts whether an ambulance is present in the whole image; it does not draw bounding boxes.
 
+## Technology stack and services
+
+| Category | Technology or service | Purpose |
+|---|---|---|
+| Programming language | Python | Implements the backend server, route control, APIs, and machine-learning scripts. |
+| Web backend | Python `http.server` / `ThreadingHTTPServer` | Runs the application, serves the dashboard and static files, and handles REST API requests. |
+| Frontend | HTML5, CSS, and JavaScript | Provides the dashboard, controls, image upload, route display, and system status. |
+| Visualization | SVG and JavaScript | Displays junctions, network connections, selected routes, and green signal states. |
+| API communication | REST APIs with `fetch()` | Connects dashboard actions to backend detection and green-wave operations. |
+| Image processing | OpenCV (`opencv-python-headless`) | Reads uploaded images and prepares grayscale image features. |
+| Feature extraction | HOG (Histogram of Oriented Gradients) | Converts ambulance images into numerical features for classification. |
+| Ambulance detection | YOLOv8 object detector | Detects an ambulance and its location in a camera frame. |
+| Image classification | Scikit-learn Random Forest classifier | Predicts whether an uploaded image contains an ambulance. |
+| Arrival-time prediction | Scikit-learn Random Forest regressor | Estimates arrival time from route length, vehicle counts, and congestion. |
+| Model storage | Joblib | Saves and loads the trained ambulance classifier and ETA regressor. |
+| Numerical processing | NumPy | Handles image arrays and machine-learning feature vectors. |
+| Path planning | Dijkstra's algorithm | Finds the lowest-cost route through the simulated junction network. |
+| Congestion estimation | Python heuristic | Calculates congestion scores for junctions on the selected route. |
+| Green-wave control | Custom `GreenWaveController` | Coordinates junction priority, ambulance progress, and reset behavior. |
+| Training data | CSV | Stores completed trip records for arrival-time model training. |
+| Source repository | GitHub | Stores source code and deployment configuration. |
+| Deployment platform | [Render](https://render.com/) | Hosts the complete Python web service and API in the cloud. |
+| Render web service | `emergency-vehicle-green-wave` | Runs the public dashboard and backend application on Render. |
+| Render service tier | Free plan | Provides no-cost hosting; the service may sleep and need time to wake. |
+| Render build command | `pip install -r requirements.txt && python train_ambulance_model.py` | Installs dependencies and trains the ambulance classifier during deployment. |
+| Render start command | `python app.py` | Starts the web server using the port assigned by Render. |
+| Render configuration | `render.yaml` | Defines the Python web service, build command, and start command. |
+| Static hosting | GitHub Pages | Can host static files only; it cannot run this Python server or API. |
+| Dependency management | `requirements.txt` | Lists Joblib, NumPy, OpenCV, Scikit-learn, and Ultralytics dependencies. |
+| Testing | Python `unittest` | Tests the ambulance model and green-wave control logic. |
+
+The project is currently a local prototype. It uses a simulated junction network and is not yet connected to live cameras, GPS devices, IoT sensors, or physical traffic signals.
+
+## Train the YOLOv8 ambulance detector
+
+The repository also includes a YOLOv8 workflow for detecting an ambulance
+within a camera frame. Install the dependencies, prepare the YOLO dataset from
+the existing ambulance images, and start training:
+
+```powershell
+python -m pip install -r requirements.txt
+python prepare_yolo_dataset.py
+python train_yolo.py
+```
+
+The preparation script separates the images into training and validation
+folders and creates `ambulance_yolo/data.yaml`. The training script saves the
+best YOLO weights under `models/yolo/ambulance/weights/`. Generated YOLO
+datasets and downloaded base weights are intentionally ignored by Git.
+
 ## Train the ambulance classifier
 
 Keep the existing ambulance photos directly in `ambulance_dataset/`, and put non-ambulance photos in `ambulance_dataset/not_ambulance/`. Install the ML dependencies and train the model:

@@ -3,4 +3,6 @@ __pycache__/
 .venv/
 venv/
 models/
+ambulance_yolo/
+yolov8n.pt
 arrival_times.csv

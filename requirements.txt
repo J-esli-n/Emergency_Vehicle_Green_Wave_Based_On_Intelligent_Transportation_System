@@ -2,3 +2,4 @@ joblib
 numpy
 opencv-python-headless<5
 scikit-learn
+ultralytics
