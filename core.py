@@ -91,7 +91,7 @@ class GreenWaveController:
         for index, junction_id in enumerate(route):
             base = self.junctions[junction_id].vehicle_count
             route_factor = 1.0 - (index * 0.07)
-            score = min(1.0, (base / 40.0) * route_factor)
+            score = max(0.0, min(1.0, (base / 40.0) * route_factor))
             predictions[junction_id] = round(score, 2)
         self.predictions = predictions
         return predictions

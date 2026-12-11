@@ -80,6 +80,11 @@ class GreenWaveControllerTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.controller.dijkstra("X", "D")
 
+    def test_congestion_scores_are_clamped_to_unit_range(self):
+        predictions = self.controller.predict_congestion(["A"] * 16)
+
+        self.assertEqual(predictions["A"], 0.0)
+
 
 if __name__ == "__main__":
     unittest.main()
