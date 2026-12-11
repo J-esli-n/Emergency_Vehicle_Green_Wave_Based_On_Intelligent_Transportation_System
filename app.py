@@ -30,6 +30,8 @@ class Handler(BaseHTTPRequestHandler):
         length = int(self.headers.get("Content-Length", "0"))
         if not length:
             return {}
+        if length < 0:
+            raise ValueError("Invalid Content-Length")
         if length > MAX_JSON_BYTES:
             raise ValueError("JSON request body is too large")
         return json.loads(self.rfile.read(length).decode("utf-8"))
