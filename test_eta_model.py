@@ -3,6 +3,8 @@ import unittest
 from pathlib import Path
 from unittest.mock import Mock, patch
 
+import joblib
+
 from eta_model import (
     ETAModelNotTrainedError,
     FEATURE_COLUMNS,
@@ -94,6 +96,22 @@ class ETAModelTests(unittest.TestCase):
                         },
                         model_path,
                     )
+
+    def test_prediction_rejects_invalid_saved_model_format(self):
+        with tempfile.TemporaryDirectory() as directory:
+            model_path = Path(directory) / "invalid.joblib"
+            joblib.dump(["invalid"], model_path)
+
+            with self.assertRaisesRegex(ValueError, "incompatible format"):
+                predict_arrival_time(
+                    {
+                        "route_length_segments": 2,
+                        "average_vehicle_count": 10,
+                        "max_vehicle_count": 14,
+                        "mean_congestion": 0.2,
+                    },
+                    model_path,
+                )
 
 
 if __name__ == "__main__":

@@ -74,8 +74,10 @@ class GreenWaveController:
     def detect(self, body: dict) -> dict:
         if "detected" not in body:
             raise ValueError("Missing detected field")
+        if not isinstance(body["detected"], bool):
+            raise ValueError("detected must be a boolean")
 
-        self.detected = bool(body["detected"])
+        self.detected = body["detected"]
         self.confidence = max(0.0, min(1.0, float(body.get("confidence", 0.92))))
         self.last_event = (
             f"Ambulance detected ({self.confidence:.0%} confidence)"
@@ -89,7 +91,7 @@ class GreenWaveController:
         for index, junction_id in enumerate(route):
             base = self.junctions[junction_id].vehicle_count
             route_factor = 1.0 - (index * 0.07)
-            score = min(1.0, (base / 40.0) * route_factor)
+            score = max(0.0, min(1.0, (base / 40.0) * route_factor))
             predictions[junction_id] = round(score, 2)
         self.predictions = predictions
         return predictions

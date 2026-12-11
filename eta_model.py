@@ -163,6 +163,8 @@ def predict_arrival_time(
         )
 
     saved = joblib.load(model_path)
+    if not isinstance(saved, dict):
+        raise ValueError("Saved ETA model has an incompatible format")
     if tuple(saved.get("feature_columns", ())) != FEATURE_COLUMNS:
         raise ValueError("Saved ETA model has an incompatible feature schema")
     prediction = float(saved["model"].predict(np.asarray([values], dtype=float))[0])

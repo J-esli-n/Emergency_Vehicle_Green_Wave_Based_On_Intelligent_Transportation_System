@@ -1,6 +1,7 @@
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import Mock, patch
 
 import cv2
 import numpy as np
@@ -68,6 +69,24 @@ class AmbulanceModelTests(unittest.TestCase):
             missing_model = Path(temporary_directory) / "missing.joblib"
             with self.assertRaises(ModelNotTrainedError):
                 predict_image(b"image bytes", model_path=missing_model)
+
+    def test_inference_rejects_model_without_ambulance_class(self):
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            model_path = Path(temporary_directory) / "classifier.joblib"
+            model_path.write_bytes(b"placeholder")
+            model = Mock()
+            model.classes_ = [0]
+            _, encoded = cv2.imencode(
+                ".jpg",
+                np.zeros((128, 128, 3), dtype=np.uint8),
+            )
+
+            with patch("ambulance_model.joblib.load", return_value=model):
+                with self.assertRaisesRegex(ValueError, "no ambulance class"):
+                    predict_image(
+                        encoded.tobytes(),
+                        model_path=model_path,
+                    )
 
 
 if __name__ == "__main__":

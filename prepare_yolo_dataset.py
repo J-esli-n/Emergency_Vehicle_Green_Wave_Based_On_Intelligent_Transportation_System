@@ -14,6 +14,10 @@ RANDOM_SEED = 42
 
 
 def image_files(directory: Path) -> list[Path]:
+    if not directory.is_dir():
+        raise FileNotFoundError(
+            "YOLO dataset directory not found: {}".format(directory)
+        )
     return sorted(
         path
         for path in directory.iterdir()
