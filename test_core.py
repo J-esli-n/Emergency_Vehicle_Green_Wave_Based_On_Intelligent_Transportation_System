@@ -12,6 +12,10 @@ class GreenWaveControllerTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.controller.start({"start": "A", "destination": "D"})
 
+    def test_detection_requires_boolean_value(self):
+        with self.assertRaisesRegex(ValueError, "must be a boolean"):
+            self.controller.detect({"detected": "false"})
+
     def test_detection_and_route_activation(self):
         detection = self.controller.detect({"detected": True, "confidence": 0.96})
         self.assertTrue(detection["detected"])
@@ -75,6 +79,11 @@ class GreenWaveControllerTests(unittest.TestCase):
     def test_dijkstra_rejects_unknown_junction(self):
         with self.assertRaises(ValueError):
             self.controller.dijkstra("X", "D")
+
+    def test_congestion_scores_are_clamped_to_unit_range(self):
+        predictions = self.controller.predict_congestion(["A"] * 16)
+
+        self.assertEqual(predictions["A"], 0.0)
 
 
 if __name__ == "__main__":

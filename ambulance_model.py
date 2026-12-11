@@ -129,6 +129,8 @@ def predict_image(
 
     model = joblib.load(model_path)
     features = extract_features(image).reshape(1, -1)
+    if 1 not in model.classes_:
+        raise ValueError("Saved ambulance model has no ambulance class")
     ambulance_index = list(model.classes_).index(1)
     confidence = float(model.predict_proba(features)[0][ambulance_index])
     return {

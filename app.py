@@ -13,6 +13,7 @@ from core import GreenWaveController
 BASE_DIR = Path(__file__).resolve().parent
 STATIC_DIR = BASE_DIR / "static"
 MAX_IMAGE_BYTES = 10 * 1024 * 1024
+MAX_JSON_BYTES = 1024 * 1024
 controller = GreenWaveController()
 
 
@@ -31,6 +32,8 @@ class Handler(BaseHTTPRequestHandler):
             return {}
         if length < 0:
             raise ValueError("Invalid Content-Length")
+        if length > MAX_JSON_BYTES:
+            raise ValueError("JSON request body is too large")
         return json.loads(self.rfile.read(length).decode("utf-8"))
 
     def do_GET(self):
@@ -111,6 +114,12 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json(HTTPStatus.BAD_REQUEST, {"ok": False, "error": str(exc)})
 
     def serve_file(self, file_path):
+        try:
+            file_path.resolve().relative_to(STATIC_DIR.resolve())
+        except ValueError:
+            self.send_json(HTTPStatus.NOT_FOUND, {"error": "File not found"})
+            return
+
         if not file_path.is_file():
             self.send_json(HTTPStatus.NOT_FOUND, {"error": "File not found"})
             return
