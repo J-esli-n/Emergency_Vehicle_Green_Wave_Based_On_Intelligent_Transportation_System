@@ -166,4 +166,6 @@ def predict_arrival_time(
     if tuple(saved.get("feature_columns", ())) != FEATURE_COLUMNS:
         raise ValueError("Saved ETA model has an incompatible feature schema")
     prediction = float(saved["model"].predict(np.asarray([values], dtype=float))[0])
+    if not np.isfinite(prediction):
+        raise ValueError("Saved ETA model returned a non-finite prediction")
     return max(0.0, prediction)
