@@ -12,6 +12,10 @@ class GreenWaveControllerTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.controller.start({"start": "A", "destination": "D"})
 
+    def test_detection_requires_boolean_value(self):
+        with self.assertRaisesRegex(ValueError, "must be a boolean"):
+            self.controller.detect({"detected": "false"})
+
     def test_detection_and_route_activation(self):
         detection = self.controller.detect({"detected": True, "confidence": 0.96})
         self.assertTrue(detection["detected"])
