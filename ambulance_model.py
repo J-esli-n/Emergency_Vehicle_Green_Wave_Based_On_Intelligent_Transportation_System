@@ -1,28 +1,22 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Dict, List, Tuple, Union
+from typing import Dict, Union
 
 import cv2
-import joblib
 import numpy as np
-from sklearn.ensemble import RandomForestClassifier
-from sklearn.metrics import accuracy_score, classification_report
-from sklearn.model_selection import train_test_split
+from ultralytics import YOLO
 
 
-IMAGE_SIZE = (128, 128)
-IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".bmp", ".webp"}
-DEFAULT_DATASET_DIR = Path(__file__).resolve().parent / "ambulance_dataset"
-DEFAULT_MODEL_PATH = Path(__file__).resolve().parent / "models" / "ambulance_classifier.joblib"
-
-_HOG = cv2.HOGDescriptor(
-    _winSize=IMAGE_SIZE,
-    _blockSize=(16, 16),
-    _blockStride=(8, 8),
-    _cellSize=(8, 8),
-    _nbins=9,
+DEFAULT_MODEL_PATH = (
+    Path(__file__).resolve().parent
+    / "models"
+    / "yolo"
+    / "ambulance"
+    / "weights"
+    / "best.pt"
 )
+AMBULANCE_CLASS_ID = 0
 
 
 class ModelNotTrainedError(FileNotFoundError):
