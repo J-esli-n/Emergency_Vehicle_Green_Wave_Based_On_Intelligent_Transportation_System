@@ -149,7 +149,7 @@ up after inactivity.
 
 ## Demonstration flow
 
-1. Add non-ambulance examples and train the classifier (once).
+1. Add non-ambulance examples and train the YOLO detector (once).
 2. Upload an image and adjust the detection threshold.
 3. Select an origin and destination.
 4. Click **Analyze image**.
