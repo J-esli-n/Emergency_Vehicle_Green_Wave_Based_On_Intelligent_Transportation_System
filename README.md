@@ -39,12 +39,10 @@ This is a local demonstration, not yet connected to a camera, live GPS, or physi
 | Frontend | HTML5, CSS, and JavaScript | Provides the dashboard, controls, image upload, route display, and system status. |
 | Visualization | SVG and JavaScript | Displays junctions, network connections, selected routes, and green signal states. |
 | API communication | REST APIs with `fetch()` | Connects dashboard actions to backend detection and green-wave operations. |
-| Image processing | OpenCV (`opencv-python-headless`) | Reads uploaded images and prepares grayscale image features. |
-| Feature extraction | HOG (Histogram of Oriented Gradients) | Converts ambulance images into numerical features for classification. |
-| Ambulance detection | YOLOv8 object detector | Detects an ambulance and its location in a camera frame. |
-| Image classification | Scikit-learn Random Forest classifier | Predicts whether an uploaded image contains an ambulance. |
+| Image processing | OpenCV (`opencv-python-headless`) | Decodes uploaded images for YOLO inference. |
+| Ambulance detection | YOLOv8 object detector | Detects ambulance objects and returns their confidence scores. |
 | Arrival-time prediction | Scikit-learn Random Forest regressor | Estimates arrival time from route length, vehicle counts, and congestion. |
-| Model storage | Joblib | Saves and loads the trained ambulance classifier and ETA regressor. |
+| Model storage | Ultralytics `.pt` weights and Joblib | Stores YOLO detector weights and the ETA regressor. |
 | Numerical processing | NumPy | Handles image arrays and machine-learning feature vectors. |
 | Path planning | Dijkstra's algorithm | Finds the lowest-cost route through the simulated junction network. |
 | Congestion estimation | Python heuristic | Calculates congestion scores for junctions on the selected route. |
@@ -54,7 +52,7 @@ This is a local demonstration, not yet connected to a camera, live GPS, or physi
 | Deployment platform | [Render](https://render.com/) | Hosts the complete Python web service and API in the cloud. |
 | Render web service | `emergency-vehicle-green-wave` | Runs the public dashboard and backend application on Render. |
 | Render service tier | Free plan | Provides no-cost hosting; the service may sleep and need time to wake. |
-| Render build command | `pip install -r requirements.txt && python train_ambulance_model.py` | Installs dependencies and trains the ambulance classifier during deployment. |
+| Render build command | `pip install -r requirements.txt && python train_ambulance_model.py` | Installs dependencies and trains the YOLO ambulance detector during deployment. |
 | Render start command | `python app.py` | Starts the web server using the port assigned by Render. |
 | Render configuration | `render.yaml` | Defines the Python web service, build command, and start command. |
 | Static hosting | GitHub Pages | Can host static files only; it cannot run this Python server or API. |
