@@ -6,28 +6,23 @@ from unittest.mock import Mock, patch
 import cv2
 import numpy as np
 
-from ambulance_model import (
-    ModelNotTrainedError,
-    collect_dataset,
-    extract_features,
-    predict_image,
-    train_model,
-)
+from ambulance_model import ModelNotTrainedError, predict_image
 
 
 class AmbulanceModelTests(unittest.TestCase):
-    def test_dataset_requires_negative_examples(self):
-        with tempfile.TemporaryDirectory() as temporary_directory:
-            root = Path(temporary_directory)
-            (root / "ambulance.jpg").write_bytes(b"placeholder")
-            (root / "not_ambulance").mkdir()
-
-            with self.assertRaisesRegex(ValueError, "at least 2 images in each class"):
-                collect_dataset(root)
+    def _image_bytes(self) -> bytes:
+        image = np.zeros((128, 128, 3), dtype=np.uint8)
+        cv2.rectangle(image, (30, 15), (90, 115), (255, 255, 255), 5)
+        _, encoded = cv2.imencode(".jpg", image)
+        return encoded.tobytes()
 
     def test_invalid_image_is_rejected(self):
-        with self.assertRaisesRegex(ValueError, "Could not read"):
-            extract_features(b"not an image")
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            model_path = Path(temporary_directory) / "best.pt"
+            model_path.write_bytes(b"model")
+
+            with self.assertRaisesRegex(ValueError, "Could not read"):
+                predict_image(b"not an image", model_path=model_path)
 
     def test_training_saves_model_and_supports_inference(self):
         with tempfile.TemporaryDirectory() as temporary_directory:
