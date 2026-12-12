@@ -21,14 +21,14 @@ Develop an AI- and IoT-based ITS that detects emergency vehicles, predicts traff
 
 ## Prototype implementation
 
-- Ambulance detection uses a HOG feature extractor and a Random Forest image classifier.
-- The classifier expects ambulance photos directly in `ambulance_dataset/` and non-ambulance photos in `ambulance_dataset/not_ambulance/`.
+- Ambulance detection uses a YOLOv8 object detector.
+- The detector expects ambulance photos directly in `ambulance_dataset/` and non-ambulance photos in `ambulance_dataset/not_ambulance/`.
 - Ambulance arrival time can be predicted with a Random Forest regressor trained from actual trip records; until a model is trained, the dashboard clearly labels its existing route-time baseline.
 - Congestion prediction currently produces a heuristic score for each junction on the selected route.
 - Dijkstra's algorithm selects the lowest-cost route through a simulated junction network.
 - The control server gives priority to one junction at a time, advancing the green phase as the ambulance passes and restoring normal operation afterward.
 
-This is a local demonstration, not yet connected to a camera, live GPS, or physical traffic signals. The checked-in ambulance photos are positive examples only; add at least two non-ambulance images before training. A larger, diverse negative class is recommended for useful results. The classifier predicts whether an ambulance is present in the whole image; it does not draw bounding boxes.
+This is a local demonstration, not yet connected to a camera, live GPS, or physical traffic signals. The checked-in ambulance photos are positive examples only; add at least two non-ambulance images before training. A larger, diverse negative class is recommended for useful results. The detector identifies ambulance objects in uploaded images and uses their confidence scores for the dashboard.
 
 ## Technology stack and services
 
