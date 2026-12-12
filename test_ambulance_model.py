@@ -24,30 +24,46 @@ class AmbulanceModelTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "Could not read"):
                 predict_image(b"not an image", model_path=model_path)
 
-    def test_training_saves_model_and_supports_inference(self):
+    def test_yolo_inference_returns_ambulance_confidence(self):
         with tempfile.TemporaryDirectory() as temporary_directory:
-            root = Path(temporary_directory)
-            negative_directory = root / "not_ambulance"
-            negative_directory.mkdir()
-            positive_image = None
+            model_path = Path(temporary_directory) / "best.pt"
+            model_path.write_bytes(b"model")
+            boxes = Mock()
+            boxes.conf.cpu.return_value.numpy.return_value = np.array([0.91, 0.82])
+            boxes.cls.cpu.return_value.numpy.return_value = np.array([0, 1])
+            result = Mock(boxes=boxes)
+            model = Mock()
+            model.predict.return_value = [result]
 
-            for index in range(6):
-                ambulance = np.zeros((128, 128, 3), dtype=np.uint8)
-                cv2.rectangle(ambulance, (30 + index, 15), (90, 115), (255, 255, 255), 5)
-                _, encoded_ambulance = cv2.imencode(".jpg", ambulance)
-                (root / "ambulance_{}.jpg".format(index)).write_bytes(encoded_ambulance.tobytes())
-                positive_image = encoded_ambulance.tobytes()
-
-                other = np.zeros((128, 128, 3), dtype=np.uint8)
-                cv2.line(other, (10, 20 + index), (118, 100), (255, 255, 255), 4)
-                _, encoded_other = cv2.imencode(".jpg", other)
-                (negative_directory / "other_{}.jpg".format(index)).write_bytes(
-                    encoded_other.tobytes()
+            with patch("ambulance_model.YOLO", return_value=model) as yolo:
+                prediction = predict_image(
+                    self._image_bytes(),
+                    threshold=0.5,
+                    model_path=model_path,
                 )
 
-            model_path = root / "models" / "classifier.joblib"
-            metrics = train_model(root, model_path)
-            prediction = predict_image(positive_image, model_path=model_path)
+            self.assertTrue(prediction["detected"])
+            self.assertEqual(prediction["confidence"], 0.91)
+            self.assertEqual(prediction["threshold"], 0.5)
+            yolo.assert_called_once_with(str(model_path))
+            model.predict.assert_called_once()
+
+    def test_yolo_inference_ignores_non_ambulance_boxes(self):
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            model_path = Path(temporary_directory) / "best.pt"
+            model_path.write_bytes(b"model")
+            boxes = Mock()
+            boxes.conf.cpu.return_value.numpy.return_value = np.array([0.97])
+            boxes.cls.cpu.return_value.numpy.return_value = np.array([1])
+            model = Mock()
+            model.predict.return_value = [Mock(boxes=boxes)]
+
+            with patch("ambulance_model.YOLO", return_value=model):
+                prediction = predict_image(
+                    self._image_bytes(),
+                    threshold=0.5,
+                    model_path=model_path,
+                )
 
             self.assertTrue(model_path.is_file())
             self.assertEqual(metrics["ambulance_images"], 6)
