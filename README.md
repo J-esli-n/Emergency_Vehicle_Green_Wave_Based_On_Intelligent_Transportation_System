@@ -21,14 +21,14 @@ Develop an AI- and IoT-based ITS that detects emergency vehicles, predicts traff
 
 ## Prototype implementation
 
-- Ambulance detection uses a HOG feature extractor and a Random Forest image classifier.
-- The classifier expects ambulance photos directly in `ambulance_dataset/` and non-ambulance photos in `ambulance_dataset/not_ambulance/`.
+- Ambulance detection uses a YOLOv8 object detector.
+- The detector expects ambulance photos directly in `ambulance_dataset/` and non-ambulance photos in `ambulance_dataset/not_ambulance/`.
 - Ambulance arrival time can be predicted with a Random Forest regressor trained from actual trip records; until a model is trained, the dashboard clearly labels its existing route-time baseline.
 - Congestion prediction currently produces a heuristic score for each junction on the selected route.
 - Dijkstra's algorithm selects the lowest-cost route through a simulated junction network.
 - The control server gives priority to one junction at a time, advancing the green phase as the ambulance passes and restoring normal operation afterward.
 
-This is a local demonstration, not yet connected to a camera, live GPS, or physical traffic signals. The checked-in ambulance photos are positive examples only; add at least two non-ambulance images before training. A larger, diverse negative class is recommended for useful results. The classifier predicts whether an ambulance is present in the whole image; it does not draw bounding boxes.
+This is a local demonstration, not yet connected to a camera, live GPS, or physical traffic signals. The checked-in ambulance photos are positive examples only; add at least two non-ambulance images before training. A larger, diverse negative class is recommended for useful results. The detector identifies ambulance objects in uploaded images and uses their confidence scores for the dashboard.
 
 ## Technology stack and services
 
@@ -39,12 +39,10 @@ This is a local demonstration, not yet connected to a camera, live GPS, or physi
 | Frontend | HTML5, CSS, and JavaScript | Provides the dashboard, controls, image upload, route display, and system status. |
 | Visualization | SVG and JavaScript | Displays junctions, network connections, selected routes, and green signal states. |
 | API communication | REST APIs with `fetch()` | Connects dashboard actions to backend detection and green-wave operations. |
-| Image processing | OpenCV (`opencv-python-headless`) | Reads uploaded images and prepares grayscale image features. |
-| Feature extraction | HOG (Histogram of Oriented Gradients) | Converts ambulance images into numerical features for classification. |
-| Ambulance detection | YOLOv8 object detector | Detects an ambulance and its location in a camera frame. |
-| Image classification | Scikit-learn Random Forest classifier | Predicts whether an uploaded image contains an ambulance. |
+| Image processing | OpenCV (`opencv-python-headless`) | Decodes uploaded images for YOLO inference. |
+| Ambulance detection | YOLOv8 object detector | Detects ambulance objects and returns their confidence scores. |
 | Arrival-time prediction | Scikit-learn Random Forest regressor | Estimates arrival time from route length, vehicle counts, and congestion. |
-| Model storage | Joblib | Saves and loads the trained ambulance classifier and ETA regressor. |
+| Model storage | Ultralytics `.pt` weights and Joblib | Stores YOLO detector weights and the ETA regressor. |
 | Numerical processing | NumPy | Handles image arrays and machine-learning feature vectors. |
 | Path planning | Dijkstra's algorithm | Finds the lowest-cost route through the simulated junction network. |
 | Congestion estimation | Python heuristic | Calculates congestion scores for junctions on the selected route. |
@@ -54,7 +52,7 @@ This is a local demonstration, not yet connected to a camera, live GPS, or physi
 | Deployment platform | [Render](https://render.com/) | Hosts the complete Python web service and API in the cloud. |
 | Render web service | `emergency-vehicle-green-wave` | Runs the public dashboard and backend application on Render. |
 | Render service tier | Free plan | Provides no-cost hosting; the service may sleep and need time to wake. |
-| Render build command | `pip install -r requirements.txt && python train_ambulance_model.py` | Installs dependencies and trains the ambulance classifier during deployment. |
+| Render build command | `pip install -r requirements.txt && python train_ambulance_model.py` | Installs dependencies and trains the YOLO ambulance detector during deployment. |
 | Render start command | `python app.py` | Starts the web server using the port assigned by Render. |
 | Render configuration | `render.yaml` | Defines the Python web service, build command, and start command. |
 | Static hosting | GitHub Pages | Can host static files only; it cannot run this Python server or API. |
@@ -80,16 +78,16 @@ folders and creates `ambulance_yolo/data.yaml`. The training script saves the
 best YOLO weights under `models/yolo/ambulance/weights/`. Generated YOLO
 datasets and downloaded base weights are intentionally ignored by Git.
 
-## Train the ambulance classifier
+## Train the YOLO ambulance detector
 
-Keep the existing ambulance photos directly in `ambulance_dataset/`, and put non-ambulance photos in `ambulance_dataset/not_ambulance/`. Install the ML dependencies and train the model:
+Keep the existing ambulance photos directly in `ambulance_dataset/`, and put non-ambulance photos in `ambulance_dataset/not_ambulance/`. Install the dependencies and prepare and train the detector:
 
 ```powershell
 python -m pip install -r requirements.txt
 python train_ambulance_model.py
 ```
 
-The script reports held-out evaluation metrics and saves the trained model to `models/ambulance_classifier.joblib`. After training, run the web app and upload an image to **Analyze image**. The app returns a clear message if the model has not yet been trained.
+The script prepares the YOLO dataset and saves the best weights to `models/yolo/ambulance/weights/best.pt`. After training, run the web app and upload an image to **Analyze image**. The app returns a clear message if the model has not yet been trained.
 
 ## Train the arrival-time regressor
 
@@ -132,7 +130,7 @@ dashboard. Deploy the app as a web service to run both the dashboard and API:
    GitHub Pages URL will still show static content.
 
 The Render build command in `render.yaml` installs the requirements and trains
-the ambulance classifier from the images in this repository. The checked-in
+the YOLO ambulance detector from the images in this repository. The checked-in
 dataset currently contains ambulance examples only, so before the next deployment:
 
 1. Add at least two non-ambulance images under
@@ -151,7 +149,7 @@ up after inactivity.
 
 ## Demonstration flow
 
-1. Add non-ambulance examples and train the classifier (once).
+1. Add non-ambulance examples and train the YOLO detector (once).
 2. Upload an image and adjust the detection threshold.
 3. Select an origin and destination.
 4. Click **Analyze image**.
