@@ -78,16 +78,16 @@ folders and creates `ambulance_yolo/data.yaml`. The training script saves the
 best YOLO weights under `models/yolo/ambulance/weights/`. Generated YOLO
 datasets and downloaded base weights are intentionally ignored by Git.
 
-## Train the ambulance classifier
+## Train the YOLO ambulance detector
 
-Keep the existing ambulance photos directly in `ambulance_dataset/`, and put non-ambulance photos in `ambulance_dataset/not_ambulance/`. Install the ML dependencies and train the model:
+Keep the existing ambulance photos directly in `ambulance_dataset/`, and put non-ambulance photos in `ambulance_dataset/not_ambulance/`. Install the dependencies and prepare and train the detector:
 
 ```powershell
 python -m pip install -r requirements.txt
 python train_ambulance_model.py
 ```
 
-The script reports held-out evaluation metrics and saves the trained model to `models/ambulance_classifier.joblib`. After training, run the web app and upload an image to **Analyze image**. The app returns a clear message if the model has not yet been trained.
+The script prepares the YOLO dataset and saves the best weights to `models/yolo/ambulance/weights/best.pt`. After training, run the web app and upload an image to **Analyze image**. The app returns a clear message if the model has not yet been trained.
 
 ## Train the arrival-time regressor
 
@@ -130,7 +130,7 @@ dashboard. Deploy the app as a web service to run both the dashboard and API:
    GitHub Pages URL will still show static content.
 
 The Render build command in `render.yaml` installs the requirements and trains
-the ambulance classifier from the images in this repository. The checked-in
+the YOLO ambulance detector from the images in this repository. The checked-in
 dataset currently contains ambulance examples only, so before the next deployment:
 
 1. Add at least two non-ambulance images under
