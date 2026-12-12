@@ -65,39 +65,26 @@ class AmbulanceModelTests(unittest.TestCase):
                     model_path=model_path,
                 )
 
-            self.assertTrue(model_path.is_file())
-            self.assertEqual(metrics["ambulance_images"], 6)
-            self.assertEqual(metrics["not_ambulance_images"], 6)
-            self.assertGreaterEqual(prediction["confidence"], 0.0)
-            self.assertLessEqual(prediction["confidence"], 1.0)
-            self.assertEqual(
-                prediction["detected"],
-                prediction["confidence"] >= prediction["threshold"],
-            )
+            self.assertFalse(prediction["detected"])
+            self.assertEqual(prediction["confidence"], 0.0)
 
     def test_inference_requires_a_trained_model(self):
         with tempfile.TemporaryDirectory() as temporary_directory:
-            missing_model = Path(temporary_directory) / "missing.joblib"
+            missing_model = Path(temporary_directory) / "missing.pt"
             with self.assertRaises(ModelNotTrainedError):
-                predict_image(b"image bytes", model_path=missing_model)
+                predict_image(self._image_bytes(), model_path=missing_model)
 
-    def test_inference_rejects_model_without_ambulance_class(self):
+    def test_threshold_must_be_between_zero_and_one(self):
         with tempfile.TemporaryDirectory() as temporary_directory:
-            model_path = Path(temporary_directory) / "classifier.joblib"
-            model_path.write_bytes(b"placeholder")
-            model = Mock()
-            model.classes_ = [0]
-            _, encoded = cv2.imencode(
-                ".jpg",
-                np.zeros((128, 128, 3), dtype=np.uint8),
-            )
+            model_path = Path(temporary_directory) / "best.pt"
+            model_path.write_bytes(b"model")
 
-            with patch("ambulance_model.joblib.load", return_value=model):
-                with self.assertRaisesRegex(ValueError, "no ambulance class"):
-                    predict_image(
-                        encoded.tobytes(),
-                        model_path=model_path,
-                    )
+            with self.assertRaisesRegex(ValueError, "between 0 and 1"):
+                predict_image(
+                    self._image_bytes(),
+                    threshold=1.2,
+                    model_path=model_path,
+                )
 
 
 if __name__ == "__main__":
