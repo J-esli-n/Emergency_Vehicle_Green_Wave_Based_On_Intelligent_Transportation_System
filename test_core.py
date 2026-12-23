@@ -85,6 +85,47 @@ class GreenWaveControllerTests(unittest.TestCase):
 
         self.assertEqual(predictions["A"], 0.0)
 
+    def test_crew_trip_starts_and_tracks_location(self):
+        result = self.controller.crew_start({
+            "ambulance_id": "AMB-101",
+            "crew_name": "Crew A",
+            "hospital": "Central Hospital",
+            "start": "A",
+            "destination": "D",
+        })
+
+        self.assertTrue(result["active"])
+        self.assertEqual(result["crew"]["ambulance_id"], "AMB-101")
+        location = self.controller.crew_location({
+            "latitude": 12.97,
+            "longitude": 77.59,
+            "speed": 48,
+            "accuracy": 7,
+        })
+        self.assertEqual(location["location"]["latitude"], 12.97)
+        self.assertEqual(self.controller.status()["crew"]["location"]["speed"], 48)
+
+    def test_crew_report_and_hospital_notification(self):
+        self.controller.crew_start({
+            "ambulance_id": "AMB-101",
+            "crew_name": "Crew A",
+            "hospital": "Central Hospital",
+            "start": "A",
+            "destination": "D",
+        })
+
+        report = self.controller.crew_report({
+            "type": "roadblock",
+            "message": "Vehicle blocking the left lane",
+        })
+        notified = self.controller.crew_notify_hospital()
+
+        self.assertEqual(report["report"]["type"], "roadblock")
+        self.assertTrue(notified["ok"])
+        status = self.controller.status()
+        self.assertTrue(status["crew"]["hospital_notified"])
+        self.assertEqual(status["crew"]["reports"][0]["message"], "Vehicle blocking the left lane")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import heapq
 from dataclasses import dataclass, field
+from datetime import datetime, timezone
 from typing import Dict, List, Tuple
 
 from eta_model import ETAModelNotTrainedError, predict_arrival_time
@@ -66,10 +67,124 @@ class GreenWaveController:
         self.active = False
         self.predictions: Dict[str, float] = {}
         self.last_event = "System ready"
+        self.crew = {
+            "active": False,
+            "ambulance_id": "",
+            "crew_name": "",
+            "hospital": "",
+            "start": "",
+            "destination": "",
+            "started_at": "",
+            "location": None,
+            "hospital_notified": False,
+            "notified_at": "",
+            "reports": [],
+        }
         for junction in self.junctions.values():
             junction.phase = "normal"
             junction.countdown = junction.normal_green
         return {"ok": True, "message": "System reset"}
+
+    def crew_start(self, body: dict) -> dict:
+        required = ("ambulance_id", "crew_name", "hospital", "start", "destination")
+        missing = [field_name for field_name in required if not str(body.get(field_name, "")).strip()]
+        if missing:
+            raise ValueError(f"Missing required crew fields: {', '.join(missing)}")
+
+        start = str(body["start"]).upper()
+        destination = str(body["destination"]).upper()
+        if start not in self.graph or destination not in self.graph:
+            raise ValueError("Unknown junction")
+
+        self.detected = True
+        self.confidence = 1.0
+        self.crew.update({
+            "active": True,
+            "ambulance_id": str(body["ambulance_id"]).strip(),
+            "crew_name": str(body["crew_name"]).strip(),
+            "hospital": str(body["hospital"]).strip(),
+            "start": start,
+            "destination": destination,
+            "started_at": datetime.now(timezone.utc).isoformat(),
+            "location": None,
+            "hospital_notified": False,
+            "notified_at": "",
+            "reports": [],
+        })
+        result = self.start({"start": start, "destination": destination})
+        self.last_event = (
+            f"Crew trip started for {self.crew['ambulance_id']} "
+            f"to {self.crew['hospital']}"
+        )
+        result["crew"] = self.crew
+        return result
+
+    def crew_location(self, body: dict) -> dict:
+        if not self.crew["active"]:
+            raise ValueError("Crew trip is not active")
+
+        try:
+            latitude = float(body["latitude"])
+            longitude = float(body["longitude"])
+        except (KeyError, TypeError, ValueError):
+            raise ValueError("Valid latitude and longitude are required")
+
+        if not -90 <= latitude <= 90 or not -180 <= longitude <= 180:
+            raise ValueError("Latitude or longitude is outside the valid range")
+
+        speed = body.get("speed", 0)
+        accuracy = body.get("accuracy", 0)
+        try:
+            speed = max(0.0, float(speed))
+            accuracy = max(0.0, float(accuracy))
+        except (TypeError, ValueError):
+            raise ValueError("Speed and accuracy must be numbers")
+
+        self.crew["location"] = {
+            "latitude": latitude,
+            "longitude": longitude,
+            "speed": speed,
+            "accuracy": accuracy,
+            "updated_at": datetime.now(timezone.utc).isoformat(),
+        }
+        self.last_event = "Live crew location updated"
+        return {"ok": True, "location": self.crew["location"]}
+
+    def crew_report(self, body: dict) -> dict:
+        if not self.crew["active"]:
+            raise ValueError("Crew trip is not active")
+
+        report_type = str(body.get("type", "")).strip().lower()
+        message = str(body.get("message", "")).strip()
+        allowed_types = {"roadblock", "severe_congestion", "accident", "other"}
+        if report_type not in allowed_types:
+            raise ValueError("Unknown report type")
+        if not message:
+            raise ValueError("Report message is required")
+
+        report = {
+            "id": len(self.crew["reports"]) + 1,
+            "type": report_type,
+            "message": message,
+            "reported_at": datetime.now(timezone.utc).isoformat(),
+        }
+        self.crew["reports"].append(report)
+        self.crew["reports"] = self.crew["reports"][-10:]
+        self.last_event = f"Crew report submitted: {report_type.replace('_', ' ')}"
+        return {"ok": True, "report": report}
+
+    def crew_notify_hospital(self) -> dict:
+        if not self.crew["active"]:
+            raise ValueError("Crew trip is not active")
+
+        self.crew["hospital_notified"] = True
+        self.crew["notified_at"] = datetime.now(timezone.utc).isoformat()
+        self.last_event = f"Hospital notified: {self.crew['hospital']}"
+        return {
+            "ok": True,
+            "hospital": self.crew["hospital"],
+            "notified_at": self.crew["notified_at"],
+        }
 
     def detect(self, body: dict) -> dict:
         if "detected" not in body:
@@ -235,4 +350,5 @@ class GreenWaveController:
             "congestion": self.predictions,
             "event": self.last_event,
             "junctions": [junction.as_dict() for junction in self.junctions.values()],
+            "crew": self.crew,
         }

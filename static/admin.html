@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard | GreenWay Assist</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <main class="dashboard-shell">
+    <header class="dashboard-header">
+      <div>
+        <a class="back-link" href="/">← Dashboard selection</a>
+        <p class="eyebrow">TRAFFIC ADMINISTRATOR</p>
+        <h1>Green-wave control room</h1>
+      </div>
+      <div id="systemState" class="status status-ready">System ready</div>
+    </header>
+
+    <section class="admin-grid">
+      <article class="panel map-panel">
+        <div class="panel-heading">
+          <div>
+            <h2>Live corridor</h2>
+            <span id="routeLabel">No route selected</span>
+          </div>
+          <span id="activeTrip" class="pill">No active trip</span>
+        </div>
+        <svg id="network" viewBox="0 0 920 640" role="img" aria-label="Traffic junction network">
+          <g id="edges"></g>
+          <g id="junctions"></g>
+        </svg>
+      </article>
+
+      <aside class="admin-sidebar">
+        <article class="panel controls">
+          <h2>Camera ambulance detection</h2>
+          <p class="camera-help">Turn on your camera, hold an ambulance image in view, then capture and analyze a frame.</p>
+          <video id="cameraFeed" class="camera-feed" autoplay playsinline muted hidden></video>
+          <div class="camera-actions">
+            <button id="startCameraButton" class="button primary">Turn camera on</button>
+            <button id="captureButton" class="button" disabled>Capture and analyze</button>
+            <button id="stopCameraButton" class="button danger" hidden>Turn camera off</button>
+          </div>
+          <p id="cameraStatus" class="camera-status" role="status" aria-live="polite">Camera is off.</p>
+          <div id="detectionResult" class="detection-result" role="status" aria-live="polite">
+            <strong>Detection result</strong>
+            <span id="detectionResultText">No frame analyzed yet.</span>
+          </div>
+          <label>Detection threshold
+            <input id="confidence" type="range" min="10" max="100" value="30">
+            <span id="confidenceValue">30%</span>
+          </label>
+          <details class="upload-fallback">
+            <summary>Or analyze an image file</summary>
+            <label class="upload-label" for="imageInput">Select image
+            <input id="imageInput" type="file" accept="image/*">
+            </label>
+            <img id="imagePreview" alt="Selected image preview" hidden>
+            <button id="detectButton" class="button" disabled>Analyze selected image</button>
+          </details>
+        </article>
+
+        <article class="panel controls">
+          <h2>Route control</h2>
+          <div class="select-row">
+            <label>Origin
+              <select id="start"><option>A</option><option>B</option><option>C</option><option>F</option></select>
+            </label>
+            <label>Destination
+              <select id="destination"><option>D</option><option>C</option><option>E</option></select>
+            </label>
+          </div>
+          <button id="startButton" class="button" disabled>Start green wave</button>
+          <button id="tickButton" class="button" disabled>Advance vehicle</button>
+          <button id="resetButton" class="button danger">Reset system</button>
+        </article>
+
+        <article class="panel event-panel">
+          <h2>System event</h2>
+          <p id="eventText">Waiting for an emergency trip.</p>
+        </article>
+
+        <article class="panel metrics">
+          <h2>Route metrics</h2>
+          <dl>
+            <div><dt>Detection</dt><dd id="detectionMetric">Not detected</dd></div>
+            <div><dt>Junctions</dt><dd id="junctionMetric">--</dd></div>
+            <div><dt>Estimated time</dt><dd id="timeMetric">--</dd></div>
+            <div><dt>Crew trip</dt><dd id="crewMetric">None</dd></div>
+            <div><dt>Hospital</dt><dd id="crewHospitalMetric">--</dd></div>
+            <div><dt>GPS location</dt><dd id="crewLocationMetric">Not shared</dd></div>
+            <div><dt>Hospital notice</dt><dd id="crewNoticeMetric">Not sent</dd></div>
+            <div><dt>Crew reports</dt><dd id="crewReportsMetric">0</dd></div>
+          </dl>
+        </article>
+      </aside>
+    </section>
+  </main>
+  <script src="/static/shared.js"></script>
+  <script src="/static/admin.js"></script>
+</body>
+</html>

@@ -43,6 +43,14 @@ class Handler(BaseHTTPRequestHandler):
             self.serve_file(STATIC_DIR / "index.html")
             return
 
+        if path == "/crew":
+            self.serve_file(STATIC_DIR / "crew.html")
+            return
+
+        if path == "/admin":
+            self.serve_file(STATIC_DIR / "admin.html")
+            return
+
         if path.startswith("/static/"):
             relative = path.removeprefix("/static/")
             self.serve_file(STATIC_DIR / relative)
@@ -98,6 +106,14 @@ class Handler(BaseHTTPRequestHandler):
                 result = controller.detect(body)
             elif path == "/api/start":
                 result = controller.start(body)
+            elif path == "/api/crew/start":
+                result = controller.crew_start(body)
+            elif path == "/api/crew/location":
+                result = controller.crew_location(body)
+            elif path == "/api/crew/report":
+                result = controller.crew_report(body)
+            elif path == "/api/crew/notify":
+                result = controller.crew_notify_hospital()
             elif path == "/api/tick":
                 result = controller.tick()
             elif path == "/api/reset":
