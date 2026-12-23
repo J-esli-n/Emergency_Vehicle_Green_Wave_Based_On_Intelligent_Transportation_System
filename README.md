@@ -74,9 +74,13 @@ python train_yolo.py
 ```
 
 The preparation script separates the images into training and validation
-folders and creates `ambulance_yolo/data.yaml`. The training script saves the
-best YOLO weights under `models/yolo/ambulance/weights/`. Generated YOLO
-datasets and downloaded base weights are intentionally ignored by Git.
+folders and creates `ambulance_yolo/data.yaml`. It deterministically samples
+non-ambulance images so their count matches the ambulance images, preventing
+the negative class from dominating training. The training script uses a longer
+schedule with night-color, scale, perspective, and traffic-background
+augmentation. It saves the best YOLO weights under
+`models/yolo/ambulance/weights/`. Generated YOLO datasets and downloaded base
+weights are intentionally ignored by Git.
 
 ## Train the YOLO ambulance detector
 
@@ -113,7 +117,15 @@ python -m pip install -r requirements.txt
 python app.py
 ```
 
-Open `http://127.0.0.1:8000`.
+Open `http://127.0.0.1:8000` to choose a dashboard:
+
+- `/crew` - mobile-first ambulance crew dashboard
+- `/admin` - traffic administrator dashboard
+
+The crew dashboard starts a trip, shares browser GPS location, shows the
+calculated route and ETA, reports road issues, and sends a hospital notification.
+The admin dashboard monitors the active crew trip, analyzes ambulance images,
+controls the green wave, and advances the route.
 
 ## Deploy the web app
 
@@ -149,14 +161,32 @@ up after inactivity.
 
 ## Demonstration flow
 
-1. Add non-ambulance examples and train the YOLO detector (once).
-2. Upload an image and adjust the detection threshold.
-3. Select an origin and destination.
-4. Click **Analyze image**.
-5. Optionally add real trip records and train the ETA regressor.
-6. Click **Start green wave** if an ambulance is detected; the dashboard labels whether its time is an ML prediction or the route baseline.
-7. Use **Advance vehicle** to move through the corridor.
-8. Use **Reset system** to restore normal signals.
+### Ambulance crew dashboard
+
+1. Open `/crew`.
+2. Enter the ambulance ID, crew name, hospital, current junction, and hospital junction.
+3. Start the emergency trip.
+4. Use **Share live location** to send browser GPS updates.
+5. Submit a road issue if needed.
+6. Notify the hospital before arrival.
+
+### Traffic administrator dashboard
+
+1. Open `/admin`.
+2. Monitor the active crew trip, GPS location, hospital notice, and reports.
+3. Click **Turn camera on** and allow camera access.
+4. Hold an ambulance image in front of the camera and click **Capture and analyze**.
+5. Review the ambulance/not-ambulance result and confidence score.
+6. Optionally use the image-file fallback or adjust the detection threshold.
+7. Select an origin and destination.
+8. Click **Start green wave** if an ambulance is detected.
+9. Use **Advance vehicle** to move through the corridor.
+10. Use **Reset system** to restore normal signals.
+
+Camera access requires browser permission and works on `localhost` or HTTPS.
+Camera inference requires trained weights at
+`models/yolo/ambulance/weights/best.pt`; train them using the YOLO training
+instructions above if the model is missing.
 
 ## Test
 
