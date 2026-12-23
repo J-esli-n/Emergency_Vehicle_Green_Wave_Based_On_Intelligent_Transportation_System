@@ -1,0 +1,374 @@
+\documentclass[conference]{IEEEtran}
+
+\usepackage{cite}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{url}
+\usepackage{hyperref}
+
+\title{Literature Survey: AI, ML, IoT, and Route-Level Green-Wave Systems for Emergency Vehicles}
+
+\author{
+  \IEEEauthorblockN{[Student Name]}
+  \IEEEauthorblockA{
+    [Department / Institution]\\
+    [City, State, Country]\\
+    [Email Address]
+  }
+}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Emergency-vehicle delay at traffic signals remains a critical problem in urban
+transportation. Existing studies have approached the problem through RFID or
+GNSS preemption, fixed or adaptive signal control, route optimization,
+connected-vehicle coordination, artificial intelligence, and Internet-of-Things
+(IoT) communication. This literature survey reviews recent and earlier work
+from 2010 to 2026 and compares their methods, validation approaches, and
+limitations. The survey identifies a recurring gap: many systems optimize only
+one intersection or one component, whereas a complete emergency-response
+system requires ambulance confirmation, congestion prediction, live location,
+route selection, and coordinated signal control across multiple intersections.
+The proposed project integrates YOLOv8-based ambulance detection,
+machine-learning congestion prediction, GPS/IoT communication, Dijkstra
+routing, and route-level green-wave coordination. The survey also explains why
+the project is structurally more complete than several existing approaches,
+while noting that experimental superiority must be demonstrated through
+SUMO simulation and measurable travel-time results.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Emergency vehicle, green wave, intelligent transportation system, YOLO,
+machine learning, IoT, GPS, Dijkstra, SUMO, traffic signal preemption.
+\end{IEEEkeywords}
+
+\section{Introduction}
+Emergency vehicles often lose valuable time when they encounter red signals,
+congested lanes, or poorly coordinated intersections. Fixed-time signals do
+not know that an ambulance is approaching, while conventional RFID or radio
+preemption systems usually provide priority at one junction. A complete
+solution therefore needs to identify the ambulance, determine its route,
+predict traffic conditions, and prepare several signals before the vehicle
+arrives.
+
+The literature can be grouped into five broad directions:
+\begin{enumerate}
+  \item RFID, RF, GNSS, and sensor-based preemption;
+  \item coordinated green-wave and route-level signal control;
+  \item AI and computer-vision ambulance detection;
+  \item traffic prediction and adaptive signal control;
+  \item IoT, V2X, edge-cloud, and hardware integration.
+\end{enumerate}
+
+This survey is organized from the latest work to earlier studies. It focuses
+on papers that can be used as direct technical comparisons and distinguishes
+them from review or background papers.
+
+\section{Chronological Literature Survey}
+
+\subsection{2026 Studies}
+The newest direct competitor is the real-time multi-modal ambulance-priority
+framework by Selvanayaki et al. \cite{multimodal2026}. It combines YOLOv5
+visual detection, MFCC--MLP siren recognition, confidence-based fusion, and
+IoT-assisted adaptive signal control. The paper reports 96.8\% visual detection
+accuracy, 94.2\% siren-recognition accuracy, 91.5\% signal-preemption success,
+and a 42.6\% reduction in emergency response time. This is the closest
+published idea to the proposed camera-based ambulance detection. However, it
+does not explicitly combine GPS location, Dijkstra route selection, and
+machine-learning congestion prediction for a complete route. Its evaluation is
+also simulation-oriented and it identifies field deployment, wider network
+scalability, and synchronization as future challenges.
+
+A 2026 IoT and wireless-sensor prototype \cite{intelligent2026} uses a NodeMCU,
+IR proximity sensors, HMC5883L magnetometers, RSSI, and edge processing. It
+detects an emergency vehicle within approximately 400 m and restores normal
+traffic after the vehicle clears the intersection. This work is useful for
+low-cost hardware design, but it mainly addresses a single intersection and
+does not include AI ambulance confirmation or predictive route selection.
+
+The RAG-MATC preprint \cite{ragmatc2026} applies cooperative reinforcement
+learning to adaptive green-wave control in adverse weather and emergency
+vehicle scenarios. It reports large travel-time improvements in SUMO. Because
+it is a non-peer-reviewed preprint and evaluates only a two-intersection
+corridor, it is useful for algorithmic comparison but should not be treated as
+final experimental evidence.
+
+\subsection{2025 Studies}
+The \emph{Clear Path Ahead} study \cite{clearpath2025} proposes a Green Wave
+Algorithm based on edge-cloud infrastructure. It dynamically changes signal
+timings according to real-time traffic conditions and accident severity and
+uses SUMO for validation. It also considers multiple simultaneous emergencies.
+Its strongest contribution is dynamic scheduling of a corridor. Compared with
+the proposed project, it does not explicitly use YOLO-based visual ambulance
+confirmation, GPS/IoT live location, Dijkstra routing, or congestion
+prediction.
+
+The Brazilian historical-call study \cite{brazil2025} uses GIS, PostGIS,
+GeoPandas, and Nominatim to identify temporal and spatial patterns in
+ambulance calls and estimate arrival time. It is useful for hotspot analysis,
+resource planning, and deployment decisions, but it does not control traffic
+signals or create a green wave.
+
+The 2025 green-wave survey \cite{greenwavesurvey2025} identifies AI, V2X,
+edge computing, real-time scalability, cybersecurity, and proactive
+decision-making as important research directions. The 2025 AI/IoT predictive
+analytics review \cite{aiiotreview2025} also supports the use of connected
+sensors and predictive models for adaptive traffic control. These reviews
+provide a research-gap foundation rather than an implementation that can be
+directly compared experimentally.
+
+\subsection{2024 Studies}
+\emph{Every Second Counts} \cite{everysecond2024} is a comprehensive review of
+emergency-vehicle route optimization and priority control. It classifies work
+into travel-time prediction, route optimization, and traffic-priority control.
+It highlights the need for authentic emergency-vehicle data, emergency-specific
+routing, active priority strategies, and consideration of normal-vehicle
+impact. This review strongly supports the proposed combination of route
+selection, congestion prediction, and signal priority.
+
+\subsection{2023 Studies}
+The IoT-based emergency vehicle service study \cite{iotemergency2023} proposes
+UAV-assisted adaptive route selection and signal phase control. It uses real-time
+traffic data and explicitly considers disruption to non-emergency vehicles.
+Its reported results include 8\% lower response time and 12\% improvement in
+clearance time. The proposed project differs by using camera-based ambulance
+confirmation and a Dijkstra route rather than UAV-assisted route guidance.
+
+The vehicle-density study \cite{density2023} uses a 2D-CNN for vehicle
+classification and emergency-vehicle prioritization. It reports 96\%
+classification accuracy and demonstrates adaptive signal timing using Pygame
+and SUMO. It is useful for the AI and density-estimation component, but its
+priority operation is mainly at a single intersection.
+
+\subsection{2022 Studies}
+The \emph{Book Your Green Wave} paper \cite{bookyourgreen2022} uses navigation
+routes and deep reinforcement learning to predict dynamic traffic features and
+create green waves across a 16-intersection network. It provides strong evidence
+for route-aware, multi-intersection control. It is not emergency-specific,
+however, and does not include ambulance detection or a dedicated emergency
+priority policy.
+
+Zhong and Chen \cite{novelrealtime2022} propose a real-time emergency signal
+strategy based on emergency-response level, road congestion, and urgency.
+They combine intrusive and non-intrusive preemption and include a recovery
+cycle to restore normal traffic. SUMO results report travel-time improvements
+of up to 62.85\%. The proposed project adds route selection and AI/ML
+confirmation, but the recovery strategy is directly relevant to normal-traffic
+restoration.
+
+The state-of-the-art review by Yu et al. \cite{stateofart2022} divides
+emergency traffic control into route optimization, signal preemption, lane
+reservation, and mixed control. It concludes that most studies use only one
+strategy and are largely simulation-based. This is strong evidence for the
+proposed integration of several strategies.
+
+\subsection{2021 Studies}
+The decentralized RF and GNSS geo-fencing system \cite{gnssrf2021} uses a
+vehicle-mounted unit and a junction control unit. It was field-tested at one
+junction in India and reported approximately 48\% lower average travel time.
+Its strongest advantage is field validation. Compared with the proposed
+project, it is a single-junction, hardware-centric system with no AI detection,
+congestion prediction, or complete route-level coordination.
+
+The ITS overview \cite{itsoverview2021} describes V2V, V2I, GPS, cameras,
+IoT, and communication infrastructure. It is useful for background, but it
+does not provide an emergency-specific algorithm or implementation.
+
+\subsection{2020 Studies}
+The IoT emergency-response preliminary study \cite{cce2020} connects camera
+checkpoints, GPS/GPRS, and traffic lights. It demonstrates emergency-vehicle
+location and proposes an optimal green-wave route, but the complete signal
+model remains incomplete.
+
+The smart traffic signal architecture \cite{smartstsc2020} implements V2X,
+GPS, roadside units, onboard units, signal controllers, and field tests.
+It provides a strong hardware reference for V2I integration. Its main limitation
+for the proposed project is that it is primarily a signal-preemption architecture
+rather than a complete AI/ML routing system.
+
+The 2020 hybrid traffic-light paper \cite{hybrid2020} combines object detection
+and evolutionary optimization for general congestion. The 2020 real-time video
+streaming paper \cite{video2020} discusses density measurement, shortest
+paths, and green-wave routing. Both provide supporting ideas, but neither
+offers a complete validated emergency-vehicle system.
+
+The automatic-assignment paper \cite{assignment2020} focuses on assigning
+emergency vehicles to sensor-generated alarms. It is useful for future
+multiple-ambulance dispatch policies, but it is not a direct traffic-signal
+priority comparison.
+
+\subsection{2019 Studies}
+The emergency-vehicle-centered control paper \cite{emvcentered2019} minimizes
+the delay of an emergency vehicle while reducing the impact on conflicting
+traffic. It uses SUMO-based evaluation. It is a strong single-intersection
+comparison, but it does not provide route-level coordination.
+
+Bieker-Walz and Behrisch \cite{sumo2019} model green waves using connected
+traffic data and compare several algorithms in SUMO. The WALABI algorithm
+provides the best average emergency-vehicle travel time in the tested corridor.
+The study identifies high traffic density as a major limitation. It is directly
+relevant to the proposed SUMO validation.
+
+\subsection{2018 and Earlier Studies}
+The IoT/VANET smart-city system \cite{itms2018} uses shortest-path navigation,
+IoT, and VANET concepts to prioritize emergency vehicles. It also considers
+security and hacked traffic signals. It is useful for communication and
+security design, but it lacks AI detection and predictive congestion modeling.
+
+The systematic review of adaptive signal control \cite{adaptive2017} compares
+connected-vehicle signal-control methods and identifies field validation,
+saturated traffic, and generic adaptive control as future research needs.
+
+The 2014 emergency corridor study \cite{itsc2014} coordinates eight
+intersections and reports a 26.9\% travel-time reduction while limiting impact
+on normal traffic. It is the strongest direct historical reference for
+route-level green-wave coordination. It is static and centralized, however,
+and does not include live AI or predictive routing.
+
+The 2014 RFID/GPS prototype \cite{rfid2014} uses RFID tags, GPS, and GSM for
+green-wave activation. It is useful as an old-system example, but it is
+single-junction, has limited range, and lacks modern AI and congestion
+prediction.
+
+The 2010 emergency-services overview \cite{future2010} describes V2V and V2I
+communication for future emergency services. It provides historical context,
+but is too old to support modern YOLO, ML, or IoT implementation choices.
+
+\section{Comparison with the Proposed Project}
+Table~\ref{tab:comparison} summarizes the most useful direct-comparison
+papers. The proposed project is not claimed to be experimentally superior
+until its travel time, waiting time, and normal-traffic disruption are measured.
+It is, however, structurally more complete than many existing systems because
+it combines several components in one workflow.
+
+\begin{table*}[t]
+\centering
+\caption{Selected literature comparison with the proposed project.}
+\label{tab:comparison}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.16\textwidth}
+  >{\raggedright\arraybackslash}p{0.07\textwidth}
+  >{\raggedright\arraybackslash}X
+  >{\raggedright\arraybackslash}X
+  >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Reference} & \textbf{Year} & \textbf{Primary contribution} &
+\textbf{Validation} & \textbf{Gap compared with proposed project} \\
+\midrule
+Selvanayaki et al. \cite{multimodal2026} & 2026 &
+YOLOv5 + MFCC--MLP + IoT green-wave control &
+Urban traffic data and SUMO &
+No explicit GPS/Dijkstra/congestion-prediction route workflow \\
+\addlinespace
+Clear Path Ahead \cite{clearpath2025} & 2025 &
+Edge-cloud Green Wave Algorithm &
+SUMO &
+No YOLO confirmation, GPS routing, or ML prediction \\
+\addlinespace
+Decentralized RF/GNSS \cite{gnssrf2021} & 2021 &
+RF + GNSS geo-fencing preemption &
+Field trial, 48\% travel-time reduction &
+Single junction; no AI, ML, or multi-junction routing \\
+\addlinespace
+Zhong and Chen \cite{novelrealtime2022} & 2022 &
+Congestion-aware signal preemption and recovery &
+SUMO &
+No camera confirmation or route-level Dijkstra routing \\
+\addlinespace
+IoT Emergency Service \cite{iotemergency2023} & 2023 &
+Adaptive route and signal phase control &
+SUMO &
+No YOLO detection or ML congestion prediction \\
+\addlinespace
+Vehicle Density \cite{density2023} & 2023 &
+2D-CNN vehicle classification and priority &
+Pygame and SUMO &
+Mostly single-intersection priority \\
+\addlinespace
+Book Your Green Wave \cite{bookyourgreen2022} & 2022 &
+Navigation-aware deep reinforcement learning &
+16-intersection real-world dataset &
+General traffic control, not emergency-specific \\
+\addlinespace
+Smart Traffic Signal \cite{smartstsc2020} & 2020 &
+V2X roadside/onboard hardware architecture &
+Integration and field test &
+No AI detection, ML prediction, or Dijkstra routing \\
+\addlinespace
+Bieker-Walz and Behrisch \cite{sumo2019} & 2019 &
+Connected-data green-wave algorithms &
+SUMO corridor &
+No AI confirmation or predictive route selection \\
+\addlinespace
+EV-Centered Control \cite{emvcentered2019} & 2019 &
+Emergency delay with conflict-traffic reduction &
+SUMO &
+Single-intersection focus \\
+\addlinespace
+ITSC Corridor \cite{itsc2014} & 2014 &
+Eight-intersection emergency coordination &
+SUMO, 26.9\% travel-time reduction &
+Static centralized coordination; no AI/ML/live routing \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\section{Research Gap and Proposed Contribution}
+The literature reveals three important gaps:
+\begin{enumerate}
+  \item \textbf{Fragmented control:} many systems address only detection,
+  routing, or signal preemption rather than the complete workflow.
+  \item \textbf{Limited route-level coordination:} several systems provide
+  priority at a single intersection, while corridor-level coordination is
+  often static or centralized.
+  \item \textbf{Weak confirmation and prediction:} conventional systems
+  depend on RFID, RF, GNSS, or siren-only detection and often do not predict
+  congestion before the ambulance reaches an upcoming junction.
+\end{enumerate}
+
+The proposed project addresses these gaps through a five-part architecture:
+\begin{enumerate}
+  \item YOLOv8 detects and confirms an ambulance in camera frames.
+  \item GPS/IoT provides live location, speed, and vehicle identity.
+  \item A machine-learning model predicts congestion at upcoming junctions.
+  \item Dijkstra's algorithm selects the fastest route using distance, travel
+  time, and congestion weights.
+  \item The ITS server coordinates green phases across multiple intersections
+  and restores normal adaptive timing after the ambulance passes.
+\end{enumerate}
+
+The project is therefore broader than a single-junction preemption system.
+Its strongest novelty claim is the integration of detection, prediction,
+location, routing, and corridor control. It does not yet prove better
+experimental performance than every existing method. Its performance should
+be evaluated against fixed-time control and selected baseline algorithms using
+SUMO metrics such as emergency travel time, average waiting time, queue length,
+normal-traffic delay, and preemption success rate.
+
+\section{Conclusion}
+The literature shows a clear progression from RFID/GPS preemption and
+single-junction control to connected traffic data, adaptive signal control,
+computer vision, IoT, edge-cloud coordination, and reinforcement learning.
+Recent studies are increasingly capable of handling dynamic traffic and
+reducing disruption to normal vehicles. Nevertheless, a complete system that
+combines AI ambulance confirmation, machine-learning congestion prediction,
+GPS/IoT location, Dijkstra routing, and route-level green-wave coordination
+has not been demonstrated in the surveyed papers.
+
+The proposed project should be presented as an integrated system rather than
+as a direct copy of any one paper. It should use the 2014 corridor study,
+SUMO-based green-wave studies, the 2021 GNSS/RF field trial, the 2022
+real-time control study, and the 2026 multi-modal detection paper as direct
+comparisons. Reviews and surveys should be used to support the research gap,
+while experimental claims should remain limited until the project is validated
+in SUMO and, where possible, in hardware.
+
+\bibliographystyle{IEEEtran}
+\bibliography{literature_survey_ieee}
+
+\end{document}
