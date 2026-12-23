@@ -32,6 +32,19 @@ def split_paths(paths: list[Path]) -> tuple[list[Path], list[Path]]:
     return shuffled[validation_count:], shuffled[:validation_count]
 
 
+def balance_negative_paths(
+    positive_paths: list[Path],
+    negative_paths: list[Path],
+) -> list[Path]:
+    if len(negative_paths) <= len(positive_paths):
+        return negative_paths.copy()
+
+    return random.Random(RANDOM_SEED).sample(
+        negative_paths,
+        len(positive_paths),
+    )
+
+
 def copy_split(
     paths: list[Path],
     split: str,
@@ -60,6 +73,9 @@ def main() -> None:
     if not positive_paths or not negative_paths:
         raise ValueError("Both ambulance and not_ambulance images are required")
 
+    original_negative_count = len(negative_paths)
+    negative_paths = balance_negative_paths(positive_paths, negative_paths)
+
     positive_train, positive_val = split_paths(positive_paths)
     negative_train, negative_val = split_paths(negative_paths)
 
@@ -82,6 +98,11 @@ def main() -> None:
 
     print(f"Prepared {len(positive_paths)} positive images")
     print(f"Prepared {len(negative_paths)} negative images")
+    if original_negative_count != len(negative_paths):
+        print(
+            "Balanced negative images from "
+            f"{original_negative_count} to {len(negative_paths)}"
+        )
     print(f"Dataset: {OUTPUT_DIR}")
 
 
