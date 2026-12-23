@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Crew Dashboard | GreenWay Assist</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <main class="crew-shell">
+    <header class="crew-header">
+      <div>
+        <a class="back-link" href="/">← Dashboard selection</a>
+        <p class="eyebrow">AMBULANCE CREW</p>
+        <h1>Emergency trip</h1>
+      </div>
+      <span id="tripBadge" class="status status-ready">No active trip</span>
+    </header>
+
+    <section id="tripSetup" class="panel crew-section">
+      <h2>Start a green-wave trip</h2>
+      <p class="section-copy">Enter the authorized ambulance details and destination.</p>
+      <div class="form-grid">
+        <label>Ambulance ID
+          <input id="ambulanceId" type="text" placeholder="AMB-101">
+        </label>
+        <label>Crew name
+          <input id="crewName" type="text" placeholder="Crew lead">
+        </label>
+        <label>Hospital
+          <input id="hospital" type="text" placeholder="Central Hospital">
+        </label>
+        <label>Current junction
+          <select id="crewStart"><option>A</option><option>B</option><option>C</option><option>F</option></select>
+        </label>
+        <label>Hospital junction
+          <select id="crewDestination"><option>D</option><option>C</option><option>E</option></select>
+        </label>
+      </div>
+      <button id="startTripButton" class="button primary">Start emergency trip</button>
+    </section>
+
+    <section id="tripWorkspace" hidden>
+      <div class="crew-summary">
+        <article class="panel route-card">
+          <p class="eyebrow">ACTIVE ROUTE</p>
+          <h2 id="crewRoute">--</h2>
+          <div class="route-stats">
+            <div><span>ETA</span><strong id="crewEta">--</strong></div>
+            <div><span>Ambulance</span><strong id="crewAmbulance">--</strong></div>
+            <div><span>Hospital</span><strong id="crewHospital">--</strong></div>
+          </div>
+        </article>
+        <article class="panel gps-card">
+          <h2>Live GPS</h2>
+          <p id="gpsStatus">Location sharing is stopped.</p>
+          <button id="gpsButton" class="button">Share live location</button>
+          <button id="stopGpsButton" class="button danger" hidden>Stop sharing</button>
+        </article>
+      </div>
+
+      <section class="crew-grid">
+        <article class="panel map-panel crew-map">
+          <div class="panel-heading">
+            <h2>Upcoming junctions</h2>
+            <span id="crewRouteLabel">No route selected</span>
+          </div>
+          <svg id="network" viewBox="0 0 920 640" role="img" aria-label="Traffic junction network">
+            <g id="edges"></g>
+            <g id="junctions"></g>
+          </svg>
+        </article>
+
+        <aside class="crew-actions">
+          <article class="panel controls">
+            <h2>Hospital handoff</h2>
+            <p class="section-copy">Notify the destination before arrival.</p>
+            <button id="notifyButton" class="button primary">Notify hospital</button>
+            <p id="notifyStatus" class="inline-status">Hospital not notified.</p>
+          </article>
+
+          <article class="panel controls">
+            <h2>Report a road issue</h2>
+            <label>Issue type
+              <select id="reportType">
+                <option value="roadblock">Roadblock</option>
+                <option value="severe_congestion">Severe congestion</option>
+                <option value="accident">Accident</option>
+                <option value="other">Other</option>
+              </select>
+            </label>
+            <label>Details
+              <textarea id="reportMessage" rows="3" placeholder="Describe the issue"></textarea>
+            </label>
+            <button id="reportButton" class="button">Submit report</button>
+          </article>
+
+          <article class="panel event-panel">
+            <h2>Trip event</h2>
+            <p id="crewEvent">Waiting for trip start.</p>
+          </article>
+        </aside>
+      </section>
+    </section>
+  </main>
+  <script src="/static/shared.js"></script>
+  <script src="/static/crew.js"></script>
+</body>
+</html>
