@@ -1,12 +1,13 @@
 import tempfile
 import unittest
+from types import SimpleNamespace
 from pathlib import Path
 from unittest.mock import Mock, patch
 
 import cv2
 import numpy as np
 
-from ambulance_model import ModelNotTrainedError, predict_image
+from ambulance_model import ModelNotTrainedError, predict_image, predict_video
 
 
 class AmbulanceModelTests(unittest.TestCase):
@@ -85,6 +86,58 @@ class AmbulanceModelTests(unittest.TestCase):
                     threshold=1.2,
                     model_path=model_path,
                 )
+
+    def test_video_inference_reports_detected_frame_timestamps(self):
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            model_path = Path(temporary_directory) / "best.pt"
+            model_path.write_bytes(b"model")
+            capture = Mock()
+            capture.isOpened.return_value = True
+            capture.get.side_effect = [2.0, 2]
+            frames = [
+                (True, np.zeros((8, 8, 3), dtype=np.uint8)),
+                (True, np.ones((8, 8, 3), dtype=np.uint8)),
+                (False, None),
+            ]
+            capture.read.side_effect = frames
+
+            boxes = Mock()
+            boxes.conf.cpu.return_value.numpy.return_value = np.array([0.87])
+            boxes.cls.cpu.return_value.numpy.return_value = np.array([0])
+            model = Mock()
+            model.predict.return_value = [
+                SimpleNamespace(boxes=None),
+                SimpleNamespace(boxes=boxes),
+            ]
+
+            with patch("ambulance_model.cv2.VideoCapture", return_value=capture):
+                with patch("ambulance_model.YOLO", return_value=model):
+                    prediction = predict_video(
+                        b"video bytes",
+                        threshold=0.5,
+                        model_path=model_path,
+                    )
+
+            self.assertTrue(prediction["detected"])
+            self.assertEqual(prediction["confidence"], 0.87)
+            self.assertEqual(prediction["frames_processed"], 2)
+            self.assertEqual(
+                prediction["frame_detections"],
+                [{"frame": 1, "timestamp_seconds": 0.5, "confidence": 0.87}],
+            )
+            model.predict.assert_called_once()
+            capture.release.assert_called_once()
+
+    def test_video_inference_rejects_unreadable_video(self):
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            model_path = Path(temporary_directory) / "best.pt"
+            model_path.write_bytes(b"model")
+
+            with patch("ambulance_model.cv2.VideoCapture") as video_capture:
+                video_capture.return_value.isOpened.return_value = False
+                with self.assertRaisesRegex(ValueError, "Could not read"):
+                    predict_video(b"not a video", model_path=model_path)
+                video_capture.return_value.release.assert_called_once()
 
 
 if __name__ == "__main__":
