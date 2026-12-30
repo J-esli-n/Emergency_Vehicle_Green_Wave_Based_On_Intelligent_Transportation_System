@@ -300,15 +300,62 @@ fallback mode.
 
 ## 12. Limitations and Future Scope
 
-- The prototype may be tested in SUMO before full hardware deployment.
-- The system may initially support only one emergency vehicle at a time.
-- Signal-control interfaces may require permission and integration with real
-  traffic infrastructure.
-- Real-world accuracy requires a diverse ambulance dataset and real traffic
-  measurements.
-- Future work can include multiple emergency vehicles, patient-criticality
-  priority, better traffic prediction, edge processing, and secure
-  communication.
+### Current limitations
+
+- The prototype uses a small simulated junction network and does not control
+  physical traffic signals.
+- Live GPS is available from the browser dashboard, but it is not yet
+  integrated with an in-vehicle GPS/IoT unit.
+- Congestion is currently estimated with a heuristic and route-time prediction
+  requires real historical trip data.
+- The green-wave controller is designed mainly for one active emergency
+  vehicle.
+- Real deployment requires permission, compatibility testing, a diverse
+  ambulance dataset, and reliable communication with the traffic authority.
+
+### Future scope
+
+1. **Real vehicle and roadside integration:** Connect ESP32 or a vehicle
+   telematics unit with GPS and GSM/4G/5G communication, then interface with
+   roadside controllers using approved traffic-signal protocols.
+2. **SUMO and field validation:** Evaluate the system in SUMO using realistic
+   traffic scenarios, followed by controlled trials on a limited route before
+   city-wide deployment.
+3. **Multi-emergency-vehicle coordination:** Add conflict detection and a
+   priority policy for two or more ambulances or other emergency vehicles,
+   considering distance, arrival time, vehicle type, and patient criticality.
+4. **Adaptive congestion prediction:** Train and continuously update ML models
+   using real vehicle counts, journey times, weather, time of day, road
+   incidents, and historical traffic data.
+5. **Dynamic route planning:** Recalculate routes when congestion, roadblocks,
+   accidents, or signal failures occur, while keeping the destination and
+   emergency priority in mind.
+6. **Edge and low-latency processing:** Run detection and location processing
+   on roadside or onboard edge devices, with 5G or other low-latency links,
+   while retaining a local fallback when the internet is unavailable.
+7. **Improved ambulance detection:** Expand the training set to cover day,
+   night, rain, fog, side/rear views, and different ambulance designs, and
+   validate the detector using a separate test set.
+8. **Hospital and dispatch integration:** Share estimated arrival times,
+   ambulance identity, crew status, patient criticality, and route updates with
+   dispatch centers and hospitals.
+9. **Safety, security, and privacy:** Add authentication, authorization,
+   encrypted communication, secure device registration, audit logs, and
+   privacy controls for GPS and public-camera data.
+10. **Traffic-disruption management:** Use adaptive signal timing, maximum green
+    extensions, and a clear recovery policy so normal traffic is delayed only
+    for a safe and acceptable period.
+11. **Scalable city deployment:** Move from the simulated network to a
+    geographic road graph, central monitoring, fault-tolerant services, and
+    deployment across multiple routes and traffic-control zones.
+12. **Performance measurement:** Measure response-time reduction, waiting
+    time, number of stopped intersections, false detections, traffic delay, and
+    system reliability in simulation and real-world trials.
+
+The next practical development stage should be SUMO-based multi-junction
+validation together with real GPS and traffic-density data collection. This
+would establish whether the green-wave strategy is safe and effective before
+hardware and traffic-infrastructure integration.
 
 ## 13. Short Project Explanation for Presentation
 
