@@ -1,7 +1,7 @@
 import unittest
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
-from app import Handler, MAX_JSON_BYTES, STATIC_DIR
+from app import Handler, MAX_JSON_BYTES, MAX_VIDEO_BYTES, STATIC_DIR
 
 
 class HandlerTests(unittest.TestCase):
@@ -34,6 +34,52 @@ class HandlerTests(unittest.TestCase):
         handler.send_json.assert_called_once_with(
             404,
             {"error": "File not found"},
+        )
+
+    def test_detect_video_analyzes_uploaded_video_and_updates_controller(self):
+        handler = object.__new__(Handler)
+        handler.path = "/api/detect-video?threshold=0.7"
+        handler.headers = {
+            "Content-Type": "video/mp4",
+            "Content-Length": "11",
+        }
+        handler.rfile = Mock()
+        handler.rfile.read.return_value = b"video bytes"
+        handler.send_json = Mock()
+        result = {
+            "detected": True,
+            "confidence": 0.9,
+            "frame_detections": [{"frame": 4, "timestamp_seconds": 0.2, "confidence": 0.9}],
+        }
+
+        with patch("app.predict_video", return_value=result) as predict_video:
+            with patch("app.controller") as controller:
+                handler.do_POST()
+
+        predict_video.assert_called_once_with(
+            b"video bytes",
+            0.7,
+            content_type="video/mp4",
+        )
+        controller.detect.assert_called_once_with(result)
+        handler.send_json.assert_called_once_with(200, {"ok": True, **result})
+
+    def test_detect_video_rejects_uploads_over_size_limit(self):
+        handler = object.__new__(Handler)
+        handler.path = "/api/detect-video"
+        handler.headers = {
+            "Content-Type": "video/mp4",
+            "Content-Length": str(MAX_VIDEO_BYTES + 1),
+        }
+        handler.rfile = Mock()
+        handler.send_json = Mock()
+
+        handler.do_POST()
+
+        handler.rfile.read.assert_not_called()
+        handler.send_json.assert_called_once_with(
+            413,
+            {"ok": False, "error": "Video must be 100 MB or smaller"},
         )
 
 
