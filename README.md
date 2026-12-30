@@ -28,7 +28,7 @@ Develop an AI- and IoT-based ITS that detects emergency vehicles, predicts traff
 - Dijkstra's algorithm selects the lowest-cost route through a simulated junction network.
 - The control server gives priority to one junction at a time, advancing the green phase as the ambulance passes and restoring normal operation afterward.
 
-This is a local demonstration, not yet connected to a camera, live GPS, or physical traffic signals. The checked-in ambulance photos are positive examples only; add at least two non-ambulance images before training. A larger, diverse negative class is recommended for useful results. The detector identifies ambulance objects in uploaded images and uses their confidence scores for the dashboard.
+This is a local demonstration, not yet connected to a camera, live GPS, or physical traffic signals. The checked-in ambulance photos are positive examples only; add at least two non-ambulance images before training. A larger, diverse negative class is recommended for useful results. The detector identifies ambulance objects in uploaded images and videos. Video uploads are analyzed frame by frame and the dashboard lists detection timestamps that can be selected to seek to that frame.
 
 ## Technology stack and services
 
@@ -63,24 +63,34 @@ The project is currently a local prototype. It uses a simulated junction network
 
 ## Train the YOLOv8 ambulance detector
 
-The repository also includes a YOLOv8 workflow for detecting an ambulance
-within a camera frame. Install the dependencies, prepare the YOLO dataset from
-the existing ambulance images, and start training:
+The repository includes a local box annotator for ambulance images. Draw a tight
+rectangle around each ambulance, save YOLO-format labels, and mark background
+images that contain no ambulance:
 
 ```powershell
 python -m pip install -r requirements.txt
+python annotate_ambulance_dataset.py
 python prepare_yolo_dataset.py
 python train_yolo.py
 ```
 
-The preparation script separates the images into training and validation
-folders and creates `ambulance_yolo/data.yaml`. It deterministically samples
+The preparation script requires labels and separates images into training,
+validation, and test folders. It creates `ambulance_yolo/data.yaml`.
+It deterministically samples
 non-ambulance images so their count matches the ambulance images, preventing
 the negative class from dominating training. The training script uses a longer
 schedule with night-color, scale, perspective, and traffic-background
 augmentation. It saves the best YOLO weights under
 `models/yolo/ambulance/weights/`. Generated YOLO datasets and downloaded base
 weights are intentionally ignored by Git.
+
+Dataset preparation reserves separate train, validation, and test splits
+(70/15/15 per class). It removes perceptual near-duplicates before splitting,
+so duplicate-looking images cannot leak between train, validation, and test.
+Thresholds from 0.05 through 0.95 are tuned on validation F1. The selected
+threshold is used exactly once on the separate test set. Metrics and the
+selected threshold are saved to
+`models/yolo/ambulance/threshold_report.json`.
 
 ## Train the YOLO ambulance detector
 
@@ -124,7 +134,7 @@ Open `http://127.0.0.1:8000` to choose a dashboard:
 
 The crew dashboard starts a trip, shares browser GPS location, shows the
 calculated route and ETA, reports road issues, and sends a hospital notification.
-The admin dashboard monitors the active crew trip, analyzes ambulance images,
+The admin dashboard monitors the active crew trip, analyzes ambulance images or videos,
 controls the green wave, and advances the route.
 
 ## Deploy the web app
@@ -152,9 +162,9 @@ dataset currently contains ambulance examples only, so before the next deploymen
 3. Render will deploy the pushed changes and train the model. If it does not
    deploy automatically, open the Blueprint in Render and use **Manual sync**.
 4. Wait for the deployment to finish successfully, then reload the dashboard and
-   try **Analyze image** again.
+   try **Analyze selected media** again.
 
-If the service is already running but **Analyze image** says the model is not
+If the service is already running but **Analyze selected media** says the model is not
 trained, that is expected until the non-ambulance examples are added and a
 successful deployment completes. The free service may take a little time to wake
 up after inactivity.
