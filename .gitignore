@@ -4,5 +4,6 @@ __pycache__/
 venv/
 models/
 ambulance_yolo/
+ambulance_dataset/boxed_previews/
 yolov8n.pt
 arrival_times.csv
