@@ -6,13 +6,14 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from ambulance_model import ModelNotTrainedError, predict_image
+from ambulance_model import ModelNotTrainedError, predict_image, predict_video
 from core import GreenWaveController
 
 
 BASE_DIR = Path(__file__).resolve().parent
 STATIC_DIR = BASE_DIR / "static"
 MAX_IMAGE_BYTES = 10 * 1024 * 1024
+MAX_VIDEO_BYTES = 100 * 1024 * 1024
 MAX_JSON_BYTES = 1024 * 1024
 controller = GreenWaveController()
 
@@ -41,14 +42,6 @@ class Handler(BaseHTTPRequestHandler):
 
         if path == "/":
             self.serve_file(STATIC_DIR / "index.html")
-            return
-
-        if path == "/crew":
-            self.serve_file(STATIC_DIR / "crew.html")
-            return
-
-        if path == "/admin":
-            self.serve_file(STATIC_DIR / "admin.html")
             return
 
         if path.startswith("/static/"):
@@ -101,19 +94,45 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_json(HTTPStatus.OK, {"ok": True, **result})
                 return
 
+            if path == "/api/detect-video":
+                content_type = self.headers.get("Content-Type", "")
+                if not content_type.startswith("video/"):
+                    self.send_json(HTTPStatus.UNSUPPORTED_MEDIA_TYPE, {
+                        "ok": False,
+                        "error": "Upload a video file",
+                    })
+                    return
+
+                length = int(self.headers.get("Content-Length", "0"))
+                if length <= 0:
+                    self.send_json(HTTPStatus.BAD_REQUEST, {
+                        "ok": False,
+                        "error": "Video upload is empty",
+                    })
+                    return
+                if length > MAX_VIDEO_BYTES:
+                    self.send_json(HTTPStatus.REQUEST_ENTITY_TOO_LARGE, {
+                        "ok": False,
+                        "error": "Video must be 100 MB or smaller",
+                    })
+                    return
+
+                threshold_text = parse_qs(parsed_url.query).get("threshold", ["0.5"])[0]
+                threshold = float(threshold_text)
+                result = predict_video(
+                    self.rfile.read(length),
+                    threshold,
+                    content_type=content_type,
+                )
+                controller.detect(result)
+                self.send_json(HTTPStatus.OK, {"ok": True, **result})
+                return
+
             body = self.read_json()
             if path == "/api/detect":
                 result = controller.detect(body)
             elif path == "/api/start":
                 result = controller.start(body)
-            elif path == "/api/crew/start":
-                result = controller.crew_start(body)
-            elif path == "/api/crew/location":
-                result = controller.crew_location(body)
-            elif path == "/api/crew/report":
-                result = controller.crew_report(body)
-            elif path == "/api/crew/notify":
-                result = controller.crew_notify_hospital()
             elif path == "/api/tick":
                 result = controller.tick()
             elif path == "/api/reset":
