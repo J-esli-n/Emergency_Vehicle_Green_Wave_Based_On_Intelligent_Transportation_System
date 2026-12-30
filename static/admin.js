@@ -56,6 +56,62 @@ async function analyzeImage(blob) {
   await refresh();
 }
 
+function mediaTypeForFile(file) {
+  if (file.type.startsWith("video/") || file.type.startsWith("image/")) {
+    return file.type;
+  }
+  const extension = file.name.split(".").pop().toLowerCase();
+  const videoTypes = {
+    mp4: "video/mp4",
+    mov: "video/quicktime",
+    webm: "video/webm",
+    avi: "video/x-msvideo",
+    mkv: "video/x-matroska",
+  };
+  return videoTypes[extension] || file.type;
+}
+
+function formatTimestamp(seconds) {
+  const minutes = Math.floor(seconds / 60);
+  const remainingSeconds = (seconds % 60).toFixed(2).padStart(5, "0");
+  return `${minutes}:${remainingSeconds}`;
+}
+
+async function analyzeMedia(file) {
+  const threshold = Number(document.querySelector("#confidence").value) / 100;
+  const mediaType = mediaTypeForFile(file);
+  const isVideo = mediaType.startsWith("video/");
+  const result = await api(`/api/detect-${isVideo ? "video" : "image"}?threshold=${threshold}`, {
+    method: "POST",
+    headers: {"Content-Type": mediaType || "application/octet-stream"},
+    body: file,
+  });
+
+  showDetectionResult(result);
+  const detections = document.querySelector("#frameDetections");
+  detections.replaceChildren();
+  if (isVideo) {
+    const summary = document.createElement("p");
+    summary.textContent = result.detected
+      ? `Ambulance found in ${result.frame_detections.length} frame(s).`
+      : "No ambulance found in the analyzed frames.";
+    detections.appendChild(summary);
+    result.frame_detections.forEach((detection) => {
+      const button = document.createElement("button");
+      button.className = "frame-detection";
+      button.type = "button";
+      button.textContent = `${formatTimestamp(detection.timestamp_seconds)} — ${Math.round(detection.confidence * 100)}%`;
+      button.addEventListener("click", () => {
+        const video = document.querySelector("#videoPreview");
+        video.currentTime = detection.timestamp_seconds;
+        video.play();
+      });
+      detections.appendChild(button);
+    });
+  }
+  await refresh();
+}
+
 document.querySelector("#startCameraButton").addEventListener("click", async () => {
   const status = document.querySelector("#cameraStatus");
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
@@ -126,24 +182,40 @@ document.querySelector("#stopCameraButton").addEventListener("click", () => {
   document.querySelector("#cameraStatus").textContent = "Camera is off.";
 });
 
-document.querySelector("#imageInput").addEventListener("change", (event) => {
+let previewUrl;
+
+document.querySelector("#mediaInput").addEventListener("change", (event) => {
   const file = event.target.files[0];
-  const preview = document.querySelector("#imagePreview");
+  const imagePreview = document.querySelector("#imagePreview");
+  const videoPreview = document.querySelector("#videoPreview");
+  document.querySelector("#frameDetections").replaceChildren();
   document.querySelector("#detectButton").disabled = !file;
+  if (previewUrl) URL.revokeObjectURL(previewUrl);
   if (!file) {
-    preview.hidden = true;
-    preview.removeAttribute("src");
+    imagePreview.hidden = true;
+    videoPreview.hidden = true;
+    imagePreview.removeAttribute("src");
+    videoPreview.removeAttribute("src");
     return;
   }
-  preview.src = URL.createObjectURL(file);
-  preview.hidden = false;
+  previewUrl = URL.createObjectURL(file);
+  if (mediaTypeForFile(file).startsWith("video/")) {
+    imagePreview.hidden = true;
+    videoPreview.src = previewUrl;
+    videoPreview.hidden = false;
+  } else {
+    videoPreview.hidden = true;
+    videoPreview.removeAttribute("src");
+    imagePreview.src = previewUrl;
+    imagePreview.hidden = false;
+  }
 });
 
 document.querySelector("#detectButton").addEventListener("click", async () => {
   try {
-    const file = document.querySelector("#imageInput").files[0];
+    const file = document.querySelector("#mediaInput").files[0];
     if (!file) return;
-    await analyzeImage(file);
+    await analyzeMedia(file);
   } catch (error) {
     document.querySelector("#cameraStatus").textContent = error.message;
   }

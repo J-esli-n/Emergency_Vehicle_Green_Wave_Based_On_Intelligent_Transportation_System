@@ -52,12 +52,14 @@
             <span id="confidenceValue">30%</span>
           </label>
           <details class="upload-fallback">
-            <summary>Or analyze an image file</summary>
-            <label class="upload-label" for="imageInput">Select image
-            <input id="imageInput" type="file" accept="image/*">
+            <summary>Or analyze an image or video file</summary>
+            <label class="upload-label" for="mediaInput">Select media
+            <input id="mediaInput" type="file" accept="image/*,video/*">
             </label>
             <img id="imagePreview" alt="Selected image preview" hidden>
-            <button id="detectButton" class="button" disabled>Analyze selected image</button>
+            <video id="videoPreview" controls hidden></video>
+            <div id="frameDetections" aria-live="polite"></div>
+            <button id="detectButton" class="button" disabled>Analyze selected media</button>
           </details>
         </article>
 

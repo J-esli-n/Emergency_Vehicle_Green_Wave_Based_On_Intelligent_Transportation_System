@@ -334,7 +334,37 @@ h2 {
   border-radius: 8px;
 }
 
-#imagePreview[hidden] { display: none; }
+#imagePreview[hidden], #videoPreview[hidden] { display: none; }
+
+#videoPreview {
+  display: block;
+  width: 100%;
+  max-height: 220px;
+  margin: 10px auto;
+  border-radius: 8px;
+  background: #000;
+}
+
+#frameDetections {
+  max-height: 180px;
+  overflow-y: auto;
+}
+
+#frameDetections p {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.frame-detection {
+  margin: 4px;
+  padding: 6px 9px;
+  border: 1px solid #3d6688;
+  border-radius: 6px;
+  background: #173653;
+  color: var(--cyan);
+  cursor: pointer;
+}
 
 .select-row {
   display: grid;
