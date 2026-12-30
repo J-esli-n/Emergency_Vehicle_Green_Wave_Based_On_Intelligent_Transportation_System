@@ -61,6 +61,34 @@ This is a local demonstration, not yet connected to a camera, live GPS, or physi
 
 The project is currently a local prototype. It uses a simulated junction network and is not yet connected to live cameras, GPS devices, IoT sensors, or physical traffic signals.
 
+## Future scope
+
+- Integrate ESP32 or telematics hardware with GPS and GSM/4G/5G communication,
+  then connect the system to approved roadside signal controllers.
+- Test and tune the green-wave strategy in SUMO using realistic traffic
+  scenarios before controlled field deployment.
+- Extend the controller for multiple emergency vehicles and add a priority
+  policy based on arrival time, vehicle type, distance, and patient criticality.
+- Train adaptive congestion and arrival-time models using real vehicle counts,
+  travel times, weather, incidents, and historical traffic data.
+- Recalculate routes dynamically when congestion, roadblocks, accidents, or
+  signal failures occur.
+- Move detection and location processing to roadside or onboard edge devices,
+  with a local fallback when network connectivity fails.
+- Expand ambulance detection data for day/night, rain/fog, and multiple vehicle
+  views and designs, then validate it on an independent test set.
+- Integrate with ambulance dispatch and hospital systems to share ETA,
+  vehicle status, and patient-criticality information securely.
+- Add authentication, encryption, device registration, audit logging, privacy
+  controls, and fail-safe signal recovery.
+- Scale the simulated network to a geographic road graph and deploy it across
+  multiple routes and traffic-control zones.
+- Measure response-time reduction, waiting time, stopped intersections, false
+  detections, normal traffic delay, and system reliability.
+
+The immediate next stage should be SUMO-based validation with real GPS and
+traffic-density data, followed by a limited real-world pilot on one corridor.
+
 ## Train the YOLOv8 ambulance detector
 
 The repository includes a local box annotator for ambulance images. Draw a tight
